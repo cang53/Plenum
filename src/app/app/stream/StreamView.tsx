@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { MarkRead } from "./MarkRead";
+import { faceStyle } from "@/lib/avatars";
+import { ActsMenu } from "./ActsMenu";
 import { Attach } from "./Attach";
 import { SendButton } from "./SendButton";
 import { AgentWait } from "./AgentWait";
@@ -15,16 +17,26 @@ import type { LinkedItem } from "@/domain/linking";
 import type { MessageKey } from "@/lib/messages";
 import { isImage, sizeLabel } from "@/domain/attachments";
 import type { StreamDay, StreamQuery } from "@/domain/stream";
-import { Composer } from "./Composer";
+import { Composer, type ComposerLabels } from "./Composer";
 import { ActionBubble, SuggestionBubble } from "./AgentCards";
 export { Impact } from "./AgentCards";
-import type { MentionItem } from "@/domain/mentions";
+import type { MentionItem, MentionType } from "@/domain/mentions";
 import { ReplyBar, ReplyButton } from "./Reply";
 import { sanitizeHtml } from "@/domain/richtext";
 import { AGENT_ADDRESS, proposalHosts, waitingForAgent, type AgentProposal } from "@/domain/agent";
 import type { StoredSuggestion } from "@/domain/triage";
 import { REACTION_EMOJIS, type Reaction } from "@/domain/reactions";
 import type { TimelineMessage } from "@/domain/timeline";
+
+// What the message box says, shared by the chat and the thread reply box.
+export function composerLabels(t: (key: MessageKey) => string, placeholder: string): ComposerLabels {
+  const kinds: MentionType[] = ["person", "agent", "task", "risk", "issue", "decision", "file"];
+  return {
+    mention: { empty: t("stream.mention.empty"), insert: t("stream.mention.insert"), types: Object.fromEntries(kinds.map((k) => [k, t(`stream.mention.${k}`)])) as Record<MentionType, string>, groups: Object.fromEntries(kinds.map((k) => [k, t(`stream.mention.group.${k}`)])) as Record<MentionType, string> },
+    placeholder, bold: t("stream.fmt.bold"), italic: t("stream.fmt.italic"), underline: t("stream.fmt.underline"), list: t("stream.fmt.list"), color: t("stream.fmt.color"),
+    colors: [t("stream.fmt.red"), t("stream.fmt.orange"), t("stream.fmt.green"), t("stream.fmt.blue"), t("stream.fmt.purple")], plain: t("stream.fmt.plain"),
+  };
+}
 
 // A body longer than this folds behind its first lines.
 const LONG_BODY = 280;
@@ -59,6 +71,7 @@ export type StreamViewProps = {
   next: string | null;
   pages?: number;
   room?: string; // the chatroom being read; thread links keep it
+  thread?: string; // a thread read in the big column: the composer replies in it, and no new threads start inside it
   chips?: Map<string, ThreadChipData>; // the thread that starts at a message
   fresh: { id: string; count: number } | null;
   linked: LinkedItem[];
@@ -80,7 +93,7 @@ export type StreamViewProps = {
   me?: string; // the signed-in person's address; their own messages get an accent bar
 };
 
-export function StreamView({ t, base, project, room, chips, days, query, next, pages = 1, fresh, linked, proposed, actions = [], reactions, fileUrls, open, mentionItems, pins, pinned, canPin, decisions, time, date, now, readOnly, me }: StreamViewProps): ReactNode {
+export function StreamView({ t, base, project, room, thread, chips, days, query, next, pages = 1, fresh, linked, proposed, actions = [], reactions, fileUrls, open, mentionItems, pins, pinned, canPin, decisions, time, date, now, readOnly, me }: StreamViewProps): ReactNode {
   const all = days.flatMap((d) => d.groups.flatMap((g) => g.messages));
   const host = proposalHosts(all);
   const waiting = readOnly ? new Set<string>() : waitingForAgent(all, now);
@@ -93,31 +106,10 @@ export function StreamView({ t, base, project, room, chips, days, query, next, p
   return (
     <main id="main" className="page msgs chat">
       {!readOnly && <MarkRead projectId={project.id} />}
+      <ActsMenu />
       <h1 className="sr-only">{t("stream.title")}</h1>
       <h2 className="sr-only">{t("stream.conversation")}</h2>
       <SearchBar action={base} projectId={project.id} source={query.source} q={query.q} label={t("stream.c.search")} />
-      <aside className="linkedwork" aria-labelledby="linkedwork-h">
-        {linked.some((l) => l.kind === "risk") && (
-          <section>
-            <h2 className="lw-cap">{t("overview.attention")}</h2>
-            <ul>
-              {linked.filter((l) => l.kind === "risk").map((l) => (
-                <li key={l.id}><a className="lw-flag" data-kind={l.riskKind ?? "risk"} href={`#msg-${l.messageId}`}><b>{t(l.riskKind ? (`risks.kind.${l.riskKind}` as "risks.kind.risk") : "stream.linked.risk")}</b> {l.title}</a></li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <section>
-          <h2 id="linkedwork-h" className="lw-cap">{t("stream.linkedWork")}</h2>
-          {linked.length === 0 ? <p className="sub">{t("stream.linkedWork.empty")}</p> : (
-            <ul className="lw-rows">
-              {linked.filter((l) => l.kind !== "risk").map((l) => (
-                <li key={l.id}><a href={`#msg-${l.messageId}`}><span className="lw-kind">{t(`stream.linked.${l.kind}`)}</span> {l.title}</a></li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </aside>
       <div className="chat-scroll">
       <div className="msgs-main feed" role="log" aria-live="off" aria-label={t("stream.conversation")} tabIndex={0}>
         {(decisions || pins.length > 0) && (
@@ -159,7 +151,7 @@ export function StreamView({ t, base, project, room, chips, days, query, next, p
                 <div key={m.id} className="msgs-main">
                   {fresh?.id === m.id && <p className="newline" role="separator"><span>{t("stream.new")} · {fresh.count}</span></p>}
                   <article className={`mail msg${m.fromAddress === AGENT_ADDRESS ? " msg-agent" : ""}`} data-src={m.source} data-mine={me && m.source === "app" && m.fromAddress === me ? "" : undefined} id={`msg-${m.id}`}>
-                    <span className="avatar" aria-hidden="true">{m.fromAddress === AGENT_ADDRESS ? <Robot /> : who(m).charAt(0).toUpperCase()}</span>
+                    <span className="avatar" aria-hidden="true" style={faceStyle(m.fromAddress)}>{m.fromAddress === AGENT_ADDRESS ? <Robot /> : who(m).charAt(0).toUpperCase()}</span>
                     <div className="msg-body">
                       <p className="who">
                         <b>{who(m)}</b>
@@ -219,7 +211,7 @@ export function StreamView({ t, base, project, room, chips, days, query, next, p
                             </form>
                           ))}</div>
                         </details>
-{!readOnly && !chips?.get(m.id) && (
+{!readOnly && !thread && !chips?.get(m.id) && (
                           <details className="link-pop">
                             <summary className="act" data-ico="thread" data-tip={t("stream.thread.start")} aria-label={t("stream.thread.start")} />
                             <form action={startThread}>
@@ -256,13 +248,13 @@ export function StreamView({ t, base, project, room, chips, days, query, next, p
                           </details>
                         )}
                       </div>
-                      {chips?.get(m.id) && (() => {
-                        const c = chips.get(m.id) as ThreadChipData;
-                        return <ThreadChip href={`${base}?project=${project.id}${room ? `&room=${room}` : ""}&thread=${c.id}`} count={c.count} countLabel={t(c.count === 1 ? "thread.count.one" : "thread.count.other")} viewLabel={t("thread.view")} initials={c.initials} />;
-                      })()}
                       {linked.filter((l) => l.messageId === m.id).map((l) => (
                         <a key={l.id} className="linked" href={l.kind === "risk" ? `/app/risks/${l.id}?project=${project.id}` : `/app/items?project=${project.id}`}>{t(l.riskKind ? (`risks.kind.${l.riskKind}` as "risks.kind.risk") : `stream.linked.${l.kind}`)}: {l.title}</a>
                       ))}
+                      {chips?.get(m.id) && (() => {
+                        const c = chips.get(m.id) as ThreadChipData;
+                        return <ThreadChip href={`${base}?project=${project.id}${room ? `&room=${room}` : ""}&thread=${c.id}`} count={c.count + 1} countLabel={t(c.count === 0 ? "thread.count.one" : "thread.count.other")} viewLabel={t("thread.view")} initials={c.initials} />;
+                      })()}
                     </div>
                   </article>
                   {waiting.has(m.id) && (
@@ -318,18 +310,17 @@ export function StreamView({ t, base, project, room, chips, days, query, next, p
           <form className="comp" id="composer" action={postMessage}>
             <input type="hidden" name="projectId" value={project.id} />
             {room && <input type="hidden" name="room" value={room} />}
+            {thread && <input type="hidden" name="thread" value={thread} />}
             <ReplyBar replyingTo={t("stream.c.replyingTo")} cancel={t("stream.c.cancel")} />
             <div className="comp-row">
               <Attach label={t("stream.file.add")} remove={t("stream.file.remove")} errors={{ "stream.file.tooMany": t("stream.file.tooMany"), "stream.file.tooBig": t("stream.file.tooBig"), "stream.file.type": t("stream.file.type") }} disabled={readOnly} />
-              <Composer disabled={!!readOnly} mentions={mentionItems} labels={{ mention: { empty: t("stream.mention.empty"), insert: t("stream.mention.insert"), types: { person: t("stream.mention.person"), agent: t("stream.mention.agent"), task: t("stream.mention.task"), risk: t("stream.mention.risk"), issue: t("stream.mention.issue"), decision: t("stream.mention.decision"), file: t("stream.mention.file") } }, placeholder: t("stream.composer"), bold: t("stream.fmt.bold"), italic: t("stream.fmt.italic"), underline: t("stream.fmt.underline"), list: t("stream.fmt.list"), color: t("stream.fmt.color"), colors: [t("stream.fmt.red"), t("stream.fmt.orange"), t("stream.fmt.green"), t("stream.fmt.blue"), t("stream.fmt.purple")], plain: t("stream.fmt.plain") }} />
+              <Composer disabled={!!readOnly} mentions={mentionItems} labels={composerLabels(t, t(thread ? "thread.reply" : "stream.composer"))} />
               <SendButton label={t("stream.send")} disabled={readOnly}>
                 <svg viewBox="1343 1109 22 22" width="22" height="22" aria-hidden="true"><path d="M1354 1125.5V1114.5M1358.58 1119.08L1354 1114.5L1349.42 1119.08" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </SendButton>
             </div>
             {!readOnly && <AgentWait />}
           </form>
-          <p className="hint-agent">{t("stream.hint.agent")}</p>
-          <p className="hint-keys">{t("stream.hint.keys")}</p>
           </div>
         )}
     </main>

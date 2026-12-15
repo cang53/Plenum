@@ -7,6 +7,9 @@ import { logError } from "@/lib/log";
 import { t as translate, type Locale, type MessageKey } from "@/lib/messages";
 
 type Props = {
+  // Shown in the filter bar: before the filters (the List / Board / Plan views) and after the count (Add).
+  lead?: ReactNode;
+  trail?: ReactNode;
   // The signed-in person's display name; when set a "Mine" pill filters the board to their cards.
   me?: string;
   initialTasks: BoardTask[];
@@ -34,7 +37,7 @@ type Field = (typeof FIELDS)[number];
 const DUE_FILTERS: readonly DueFilter[] = ["overdue", "week", "none"];
 const GROUPS: readonly GroupBy[] = ["status", "phase", "owner", "week"];
 
-export function Board({ initialTasks, onMove, onAdd, locale = "en", openBase, prefix = "T", scope, pending = 0, reviewHref, me }: Props) {
+export function Board({ initialTasks, onMove, onAdd, locale = "en", openBase, prefix = "T", scope, pending = 0, reviewHref, me, lead, trail }: Props) {
   const t = (key: MessageKey) => translate(key, locale);
   const [tasks, setTasks] = useState(initialTasks);
   const [owner, setOwner] = useState("");
@@ -93,6 +96,7 @@ export function Board({ initialTasks, onMove, onAdd, locale = "en", openBase, pr
   return (
     <>
       <div className="board-filters toolbar" role="group" aria-label={t("board.filters")}>
+        {lead}
         <div className="board-view-filters">
         {scope}
         {me && <button type="button" className="fpill" aria-pressed={owner === me} onClick={() => setOwner(owner === me ? "" : me)}>{t("board.mine")}</button>}
@@ -112,6 +116,7 @@ export function Board({ initialTasks, onMove, onAdd, locale = "en", openBase, pr
         </details>
         </div>
         <span className="board-count">{t("board.count").replace("{n}", String(columns.reduce((n, c) => n + c.tasks.length, 0)))}</span>
+        {trail}
       </div>
       {pending > 0 && reviewHref && (
         <div className="board-notice" role="status">

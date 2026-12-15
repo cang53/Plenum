@@ -88,8 +88,9 @@ export function slipDays(tasks: PlanTask[], baseline: BaselineDates): Map<string
   return slip;
 }
 
-export type Zoom = "week" | "month" | "quarter";
-export const DAY_PX: Record<Zoom, number> = { week: 21, month: 10, quarter: 4 };
+export type Zoom = "day" | "week" | "month" | "quarter";
+// Week is the Figma frame's "6 weeks" view: 34.5px a day.
+export const DAY_PX: Record<Zoom, number> = { day: 64, week: 34.5, month: 14, quarter: 5 };
 
 // A group of tasks; groups nest through parentId. afterTaskId puts a nested group right below one task of its parent.
 export type GanttGroup = { id: string; name: string; parentId: string | null; afterTaskId?: string | null };
@@ -143,7 +144,7 @@ export function scaleTicks(firstDay: number, totalDays: number, zoom: Zoom): { o
   for (let offset = 0; offset < totalDays; offset++) {
     const iso = isoOf(firstDay + offset);
     const d = new Date(`${iso}T00:00:00Z`);
-    const hit = zoom === "week" ? d.getUTCDay() === 1 : d.getUTCDate() === 1 && (zoom === "month" || d.getUTCMonth() % 3 === 0);
+    const hit = zoom === "week" || zoom === "day" ? d.getUTCDay() === 1 : d.getUTCDate() === 1 && (zoom === "month" || d.getUTCMonth() % 3 === 0);
     if (hit) ticks.push({ offset, iso });
   }
   return ticks;

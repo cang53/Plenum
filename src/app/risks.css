@@ -118,3 +118,80 @@ textarea.rk-in { resize: vertical; line-height: 1.5; }
 .rk-detail-head .h1, .rk-head h1.h1 input.rk-title { font-size: inherit; }
 .rk-title { font-weight: var(--weight-normal); letter-spacing: inherit; }
 .rk-back { display: inline-flex; margin-block-end: var(--s2); }
+
+/* Risks and issues in the Tasks style: no title, a second bar with All / Risks / Issues as chips and Add on the right,
+   the figures as on the Overview, then the matrix and the register as white cards with a hairline. */
+.shell-main:has(.rk-page) { background: var(--nav-bg); }
+.shell-body:has(> .rk-page) { padding: 0 48px 32px; }
+.rk-page .rk-head { position: sticky; top: 0; z-index: 5; flex-wrap: nowrap; align-items: center; box-sizing: border-box; height: 52px; margin: 0 -48px 28px; padding: 0 20px; border-bottom: 1px solid var(--nav-line); background: var(--nav-bg); }
+.rk-page .rk-seg { gap: 6px; margin: 0; }
+.rk-page .rk-seg .fpill { display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; height: 30px; min-height: 30px; padding: 0 6px 0 10px; border: 1px solid var(--nav-line); border-radius: 7px; background: var(--nav-field); color: var(--nav-btn-ink); font-size: 12px; font-weight: var(--weight-medium); }
+.rk-page .rk-seg .fpill:hover { border-color: var(--nav-sep); color: var(--nav-ink); }
+.rk-page .rk-seg .fpill[aria-current] { border-color: var(--nav-accent); background: var(--nav-active-bg); color: var(--nav-accent); }
+.rk-page .rk-seg .rk-count { display: grid; place-items: center; min-width: 18px; height: 18px; margin: 0; padding: 0 4px; box-sizing: border-box; border-radius: 5px; background: var(--nav-bg); color: var(--ov-muted); font-size: 10px; font-weight: var(--weight-semibold); }
+.rk-page .rk-seg .rk-clear { padding-inline-end: 10px; }
+.rk-page .rk-head .rk-add > summary.btn { display: inline-flex; align-items: center; height: 32px; min-height: 32px; padding: 0 16px 0 14px; border: 0; border-radius: 8px; background: var(--nav-accent); color: var(--nav-on-accent); font-size: 12px; font-weight: var(--weight-semibold); }
+
+/* Figures: the Overview's pulse, hairline between them. */
+.rk-page .metrics { display: flex; gap: 0; max-width: none; width: auto; margin-bottom: 28px; padding-bottom: 28px; border-bottom: 1px solid var(--ov-line); }
+.rk-page .metric { display: flex; flex-direction: column-reverse; gap: 6px; min-width: 200px; padding-inline: 0 40px; margin-inline-end: 40px; border-inline-end: 1px solid var(--ov-line); background: none; box-shadow: none; }
+.rk-page .metric:last-child { border: 0; }
+.rk-page .metric b { color: var(--nav-ink); font-size: 52px; line-height: 63px; font-weight: var(--weight-medium); }
+.rk-page .metric .muted { color: var(--ov-muted); font-size: 14px; font-weight: var(--weight-medium); }
+
+/* Cards */
+.rk-page .rk-grid { gap: 24px; }
+.rk-page .rk-card.panel, .rk-page .panel { border: 1px solid var(--nav-line); border-radius: 12px; background: var(--nav-bg); box-shadow: none; }
+.rk-page .rk-card { padding: 20px; }
+.rk-page .rk-card h2 { color: var(--nav-ink); font-size: 17px; line-height: 21px; font-weight: var(--weight-semibold); }
+.rk-page .rk-tag { color: var(--ov-muted); font-size: 11px; }
+.rk-page .rk-card-top .rk-add > summary.btn { height: 30px; min-height: 30px; padding: 0 12px; border: 1px solid var(--nav-line); border-radius: 7px; background: var(--nav-field); color: var(--nav-btn-ink); font-size: 12px; font-weight: var(--weight-medium); }
+.rk-page .rk-table th { padding: 0 16px 11px 0; border-block-end: 1px solid var(--ov-line); color: var(--ov-muted); font-size: 12px; font-weight: var(--weight-medium); letter-spacing: 0; text-transform: none; }
+.rk-page .rk-table td { height: 52px; padding: 8px 16px 8px 0; border-block-end: 1px solid var(--ov-line); vertical-align: middle; font-size: 13px; }
+.rk-page .rk-table tr:last-child td { border-block-end: 1px solid var(--ov-line); }
+.rk-page .rk-table td a { color: var(--nav-ink); font-size: 14px; font-weight: var(--weight-semibold); }
+.rk-page .rk-table .rk-id, .rk-page .rk-sub { color: var(--ov-muted); font-size: 12px; }
+@media (max-width: 47.5rem) { .shell-body:has(> .rk-page) { padding: 0 16px 24px; } .rk-page .rk-head { margin: 0 -16px 20px; padding: 0 12px; } .rk-page .metrics { flex-wrap: wrap; gap: 16px; } .rk-page .metric { border: 0; } }
+
+/* Two columns like the Overview: the register, then the matrix beside it behind a hairline. */
+.rk-page .rk-cols { display: grid; grid-template-columns: minmax(0, 1fr) 448px; gap: 32px; align-items: start; }
+.rk-page .rk-side { display: grid; gap: 12px; padding-inline-start: 31px; border-inline-start: 1px solid var(--ov-line); }
+.rk-page .rk-reg { min-width: 0; }
+.rk-page :is(.rk-reg, .rk-side) h2 { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--nav-ink); font-size: 22px; line-height: 27px; font-weight: var(--weight-semibold); }
+.rk-page .rk-total { display: grid; place-items: center; min-width: 23px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 6px; background: var(--ov-track); color: var(--ov-muted); font-size: 11px; font-weight: var(--weight-semibold); }
+.rk-page .rk-side .rk-tag { margin: -4px 0 6px; color: var(--ov-muted); font-size: 12px; letter-spacing: 0; text-transform: none; }
+.rk-page .rk-side .meta { color: var(--ov-muted); font-size: 12px; line-height: 17px; }
+.rk-page .rk-reg .rk-table { margin-top: 18px; }
+.rk-page .rk-reg .rk-table th:first-child, .rk-page .rk-reg .rk-table td:first-child { padding-inline-start: 4px; width: 56px; }
+.rk-page .rk-reg .rk-table td { height: 60px; }
+.rk-page .rk-reg .rk-table tbody tr:hover td { background: var(--nav-field); }
+.rk-page .rk-sub { display: block; margin-top: 4px; }
+.rk-page .rk-kind { display: inline-block; padding: 1px 6px; border-radius: 5px; background: var(--ov-track); color: var(--nav-btn-ink); font-size: 11px; font-weight: var(--weight-medium); }
+.rk-page .rk-kind-issue { background: var(--nav-badge-bg); color: var(--nav-badge-ink); }
+.rk-page .rk-score { display: inline-flex; align-items: center; gap: 8px; height: 24px; padding: 0 9px; border-radius: 6px; font-size: 12px; font-weight: var(--weight-semibold); white-space: nowrap; }
+.rk-page .rk-score::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.rk-page .rk-score-low { background: color-mix(in srgb, var(--ov-ok) 12%, var(--nav-bg)); color: var(--ov-ok); }
+.rk-page .rk-score-medium { background: color-mix(in srgb, var(--ov-blocked) 14%, var(--nav-bg)); color: var(--ov-warn); }
+.rk-page .rk-score-high { background: var(--nav-badge-bg); color: var(--nav-badge-ink); }
+.rk-page .rk-due { color: var(--nav-ink); font-weight: var(--weight-medium); }
+.rk-page .rk-none { color: var(--ov-faint); }
+.rk-page .rk-go { width: 32px; text-align: end; }
+.rk-page .rk-go a { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; color: var(--nav-icon); }
+.rk-page .rk-go a:hover { background: var(--nav-active-bg); color: var(--nav-accent); }
+.rk-page .rk-empty { margin-top: 18px; padding: 32px; border: 1px dashed var(--nav-line); border-radius: 12px; color: var(--ov-muted); text-align: center; }
+
+/* Matrix: rounded tiles in soft green, amber and rose; filled cells show their count, the picked one is outlined in blue. */
+.rk-page .rk-matrix { grid-template-columns: 20px repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(5, 56px) 22px; gap: 6px; color: var(--ov-muted); font-size: 11px; }
+.rk-page .rk-axis { display: grid; place-items: center; }
+.rk-page .rk-cell { border-radius: 9px; }
+.rk-page .rk-low { background: color-mix(in srgb, var(--ov-ok) 10%, var(--nav-bg)); }
+.rk-page .rk-medium { background: color-mix(in srgb, var(--ov-blocked) 14%, var(--nav-bg)); }
+.rk-page .rk-high { background: color-mix(in srgb, var(--nav-badge-ink) 12%, var(--nav-bg)); }
+.rk-page .rk-cell.rk-n { color: var(--nav-ink); font-size: 18px; font-weight: var(--weight-semibold); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nav-ink) 10%, transparent); }
+.rk-page .rk-cell.rk-n:hover, .rk-page .rk-cell[aria-current] { outline: 2px solid var(--nav-accent); outline-offset: 1px; }
+
+/* AI analysis: a white card under both columns. */
+.rk-page .ra.rk-card { margin-top: 36px; padding: 24px; border: 1px solid var(--nav-line); border-radius: 12px; background: var(--nav-bg); box-shadow: none; }
+.rk-page .ra h2 { color: var(--nav-ink); font-size: 17px; font-weight: var(--weight-semibold); }
+.rk-page .ra .rk-card-top .btn { height: 30px; min-height: 30px; padding: 0 12px; border: 1px solid var(--nav-line); border-radius: 7px; background: var(--nav-field); color: var(--nav-btn-ink); font-size: 12px; }
+@media (max-width: 80rem) { .rk-page .rk-cols { grid-template-columns: minmax(0, 1fr); } .rk-page .rk-side { max-width: 448px; padding: 28px 0 0; border: 0; border-top: 1px solid var(--ov-line); } }

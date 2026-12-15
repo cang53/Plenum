@@ -1,7 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ThreadChip } from "./ThreadChip";
 import { ThreadPanel } from "./ThreadPanel";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {} }) }));
 
 const labels = { panel: "Thread", close: "Close thread", createdBy: "Created by {who}" };
 const m = (id: string, who: string) => ({ id, who, initial: who[0], time: "24m", lines: ["Hi"] });
@@ -39,5 +41,15 @@ describe("ThreadPanel cards", () => {
     const html = renderToStaticMarkup(<ThreadPanel title="T" participants="Ann" createdBy="Ann" day="Today" root={root} replies={[{ id: "b", who: "Ben", initial: "B", time: "2m", lines: ["ok"] }]} closeHref="#" labels={labels} />);
     expect(html.indexOf("Print it")).toBeLessThan(html.indexOf("Suggestion card"));
     expect(html.indexOf("Suggestion card")).toBeLessThan(html.indexOf("ok</p>"));
+  });
+});
+
+describe("ThreadPanel done", () => {
+  it("shows the Done badge only on a done thread, and the header controls beside the close button", () => {
+    const open = renderToStaticMarkup(<ThreadPanel title="T" participants="" createdBy="B" day="d" root={m("1", "B")} replies={[]} closeHref="/" doneLabel="Done" actions={<button>Mark as done</button>} labels={labels} />);
+    expect(open).not.toContain("tp-done-badge");
+    expect(open.indexOf("Mark as done")).toBeLessThan(open.indexOf("tp-close"));
+    const done = renderToStaticMarkup(<ThreadPanel title="T" participants="" createdBy="B" day="d" root={m("1", "B")} replies={[]} closeHref="/" done doneLabel="Done" labels={labels} />);
+    expect(done).toContain('<span class="tp-done-badge">Done</span>');
   });
 });

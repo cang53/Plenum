@@ -1,0 +1,13 @@
+/* Chat: the room as a second bar under the top bar (like Tasks, Library, Risks) on a white page. The messages keep their own look. */
+.shell-main:has(main.msgs.chat) { background: var(--nav-bg); }
+.shell .chat-split main.msgs.chat { background: var(--nav-bg); }
+
+/* Second bar: "# General" on the left, pinned and search on the right, edge to edge. */
+.shell-main:has(main.msgs.chat) .head-title { box-sizing: border-box; height: 52px; padding: 0 20px; border-top: 1px solid var(--nav-line); }
+.shell-main:has(main.msgs.chat) .head-title h1 { display: flex; align-items: center; gap: 8px; color: var(--nav-ink); font-size: 15px; line-height: 18px; font-weight: var(--weight-semibold); }
+.shell-main:has(main.msgs.chat) .head-title h1::before { content: "#"; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--nav-active-bg); color: var(--nav-accent); font-size: 14px; font-weight: var(--weight-semibold); }
+.shell-main:has(main.msgs.chat) .head-pin { width: 30px; height: 30px; border: 1px solid var(--nav-line); border-radius: 7px; background: var(--nav-field); color: var(--nav-icon); }
+.shell-main:has(main.msgs.chat) .head-pin svg { width: 16px; height: 16px; }
+.shell-main:has(main.msgs.chat) .head-search { width: 280px; height: 32px; border: 1px solid var(--nav-line); border-radius: 8px; background: var(--nav-field); color: var(--nav-icon); }
+.shell-main:has(main.msgs.chat) .head-search input[type="search"] { font-size: 13px; }
+.shell main.msgs.chat .comp-wrap { background: var(--nav-bg); }

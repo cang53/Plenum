@@ -35,7 +35,7 @@ export function ReplyBar({ replyingTo, cancel }: { replyingTo: string; cancel: s
     <>
       <input type="hidden" name="replyTo" value={to.id} />
       <input type="hidden" name="subject" value={`Re: ${to.subject.replace(/^(\s*re:)+\s*/i, "") || to.excerpt}`} />
-      <p className="replying"><span>{replyingTo} <b>{to.who}</b>: {to.excerpt}</span> <button type="button" className="linkish" onClick={() => setTo(null)}>{cancel}</button></p>
+      <p className="replying"><span>{replyingTo} <b>{to.who}</b> <q>{to.excerpt}</q></span><button type="button" className="reply-x" aria-label={cancel} title={cancel} onClick={() => setTo(null)}><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg></button></p>
     </>
   );
 }

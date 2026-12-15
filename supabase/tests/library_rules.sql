@@ -11,6 +11,14 @@ begin
   perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', true);
   if (select count(*) from public.library_documents where folder = 'lessons') <> 1 then raise exception 'staff cannot read lessons'; end if;
   insert into public.library_documents (workspace_id, folder, title, body_text) values ('10000000-0000-0000-0000-000000000001', 'lessons', 'Second', 'x');
+  -- A lesson may name the project it came from, but only a project of the same workspace.
+  insert into public.library_documents (workspace_id, folder, title, source_project_id) values ('10000000-0000-0000-0000-000000000001', 'lessons', 'From Line 4', '20000000-0000-0000-0000-000000000001');
+  begin
+    insert into public.library_documents (workspace_id, folder, title, source_project_id) values ('10000000-0000-0000-0000-000000000001', 'lessons', 'Foreign', '20000000-0000-0000-0000-000000000099');
+    raise exception 'lesson sourced from another workspace';
+  exception when raise_exception then
+    if sqlerrm <> 'the source project is not in this workspace' then raise; end if;
+  end;
   -- A lessons row cannot name a project, and created_by must be the caller.
   begin
     insert into public.library_documents (workspace_id, project_id, folder, title) values ('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', 'lessons', 'bad');

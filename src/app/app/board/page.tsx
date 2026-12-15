@@ -21,16 +21,14 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
   const pending = (await listPendingSuggestions(supabase, project.id)).length;
   return (
     <main id="main" className="page board-page">
-      <div className="board-head">
-        <div>
-          <h1 className="h1">{t("board.title")}</h1>
-          <p className="subline">{t("board.subtitle")}</p>
-        </div>
-        <div className="head-actions">
-          <AddMenu projectId={project.id} groups={[]} canManage={false} taskHref={`/app/items?project=${project.id}&create=task`} text={{ add: t("gantt.add"), task: t("gantt.add.task"), group: t("gantt.add.group"), groupText: { add: "", name: "", parent: "", top: "", error: "" } }} />
-        </div>
-      </div>
-      <Board key={project.id} me={me} pending={pending} reviewHref={`/app/notifications?project=${project.id}`} initialTasks={tasks} onMove={saveTaskStatus} onAdd={createBoardTask.bind(null, project.id)} locale={locale} prefix={projectPrefix(project.name)} openBase={`/app/board?project=${project.id}&task=`} />
+      <h1 className="sr-only">{t("board.title")}</h1>
+      <Board key={project.id} lead={
+        <nav className="items-views" aria-label={t("items.views")}>
+          <a href={`/app/items?project=${project.id}`}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" /></svg>{t("items.view.list")}</a>
+          <a href={`/app/board?project=${project.id}`} aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3" /><path d="M9.5 4v16M15 4v16" /></svg>{t("board.title")}</a>
+          <a href={`/app/gantt?project=${project.id}`}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M4 6h9M8 12h12M6 18h8" /></svg>{t("app.plan")}</a>
+        </nav>
+      } trail={<AddMenu projectId={project.id} groups={[]} canManage={false} taskHref={`/app/items?project=${project.id}&create=task`} text={{ add: t("gantt.add"), task: t("gantt.add.task"), group: t("gantt.add.group"), groupText: { add: "", name: "", parent: "", top: "", error: "" } }} />} me={me} pending={pending} reviewHref={`/app/notifications?project=${project.id}`} initialTasks={tasks} onMove={saveTaskStatus} onAdd={createBoardTask.bind(null, project.id)} locale={locale} prefix={projectPrefix(project.name)} openBase={`/app/board?project=${project.id}&task=`} />
       {task && <TaskSheet id={task} closeHref={`/app/board?project=${project.id}`} />}
     </main>
   );

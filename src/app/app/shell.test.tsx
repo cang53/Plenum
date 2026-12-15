@@ -18,26 +18,28 @@ const items = [
   { path: "/app/charter", label: "Charter", group: "more" as const },
 ];
 const rooms = { p1: [
-  { id: "r1", name: "General", emoji: "", general: true, threads: [{ id: "t1", title: "Gearbox delay" }] },
+  { id: "r1", name: "General", emoji: "", general: true, threads: [{ id: "t1", title: "Gearbox delay", done: false }, { id: "t2", title: "Old permit", done: true }] },
   { id: "r2", name: "Site", emoji: "🏗️", general: false, threads: [] },
 ] };
 const render = (projects: { id: string; name: string }[], streamNew: Record<string, number>, extra: { rooms?: typeof rooms; workspace?: string } = {}) =>
   renderToStaticMarkup(<Shell projects={projects} itemsByProject={{}} fallbackItems={items} email="a@b.c" roleByProject={{ p1: "Project manager" }} unread={0} unreadLabel="{n}" streamNew={streamNew} labels={labels} {...extra}>x</Shell>);
 
 describe("Shell", () => {
-  it("has a sidebar with search, Home and Projects, and the project's pages as tabs", () => {
+  it("heads the sidebar with the open project's pages under Project, with no header tabs and only chats under the chatrooms", () => {
     const html = render([{ id: "p1", name: "Pump" }], { p1: 3 });
     expect(html).toContain('class="shell-side"');
     expect(html).toContain("Search or jump to…");
-    expect(html).toMatch(/class="shell-tabs".*Stream.*Team/);
-    expect(html).not.toMatch(/class="shell-tabs"[^>]*>(?:(?!<\/nav>).)*Overview/);
+    expect(html).not.toContain("shell-tabs");
+    expect(html).toMatch(/class="side-nav">.*class="side-tools">.*Overview.*href="\/app\/members\?project=p1".*Team.*<\/nav>/);
+    expect(html).not.toMatch(/class="side-tools">(?:(?!<\/ul>).)*Stream/);
+    expect(html).not.toMatch(/class="shell-tree".*class="side-tools"/);
     expect(html).toContain("Settings");
   });
   it("lists each project's chatrooms with their threads, and marks the current one", () => {
     const html = render([{ id: "p1", name: "Pump" }], { p1: 3 }, { rooms });
     expect(html).toContain("Gearbox delay");
     expect(html).toContain("🏗️");
-    expect(html).toContain("/app/stream?project=p1&amp;room=r1&amp;thread=t1");
+    expect(html).toContain("/app/stream?project=p1&amp;room=r1&amp;thread=t1&amp;full=1");
     expect(html).toMatch(/aria-current="page" href="\/app\/stream\?project=p1&amp;room=r1"|href="\/app\/stream\?project=p1&amp;room=r1" aria-current="page"/);
     expect(html).toContain("3 new in stream");
   });
@@ -61,12 +63,27 @@ describe("Shell", () => {
 });
 
 describe("Shell sidebar from the design", () => {
-  it("shows the workspace name, Search, Home, Library, My Chatroom and a blue New task button", () => {
+  it("shows the open project in a switch-project card, the Project section, My Chatroom and Add chatrooms", () => {
     const html = renderToStaticMarkup(<Shell projects={[{ id: "p1", name: "Pump" }]} rooms={rooms} workspace="Acme" itemsByProject={{}} fallbackItems={items} email="a@b.c" roleByProject={{}} unread={0} unreadLabel="{n}" streamNew={{}} labels={{ ...labels, search: "Search", myChatroom: "My Chatroom", addChatroom: "Add chatrooms", chatroomName: "Name" }}>x</Shell>);
-    expect(html).toContain('<span class="side-name">Acme</span>');
+    expect(html).toContain('<span class="side-name">Pump</span>');
+    expect(html).toMatch(/<a class="side-switch" href="\/app\/projects"/);
+    expect(html).toMatch(/class="side-group" aria-expanded="true" aria-controls="project-tools"/);
     expect(html).toContain("My Chatroom");
     expect(html).toContain("Add chatrooms");
-    expect(html).toMatch(/class="side-cta"[^>]*>New task/);
+    expect(html).not.toContain("side-cta");
+  });
+  it("names a sample project without its (demo) suffix and says Demo in the switch hint", () => {
+    const html = renderToStaticMarkup(<Shell projects={[{ id: "p1", name: "Line 4 retrofit (demo)" }]} workspace="Acme" itemsByProject={{}} fallbackItems={items} email="a@b.c" roleByProject={{}} unread={0} unreadLabel="{n}" streamNew={{}} labels={{ ...labels, demo: "Demo", switchProject: "Switch project", collapse: "Collapse menu" }}>x</Shell>);
+    expect(html).toContain('<span class="side-name">Line 4 retrofit</span>');
+    expect(html).toContain('<span class="side-hint">Demo · Switch project</span>');
+    expect(html).toContain(">LR<");
+    expect(html).toMatch(/class="head-collapse" aria-expanded="true"[^>]*>.*Collapse menu<\/button>/);
+  });
+  it("lists open threads with a done button and folds done threads into their own group with reopen", () => {
+    const html = renderToStaticMarkup(<Shell projects={[{ id: "p1", name: "Pump" }]} rooms={rooms} itemsByProject={{}} fallbackItems={items} email="a@b.c" roleByProject={{}} unread={0} unreadLabel="{n}" streamNew={{}} labels={{ ...labels, doneThreads: "Done", markDone: "Mark {n} as done", reopen: "Reopen {n}" }}>x</Shell>);
+    expect(html).toContain('aria-label="Mark Gearbox delay as done"');
+    expect(html).toMatch(/class="room-threads room-done">.*Old permit.*aria-label="Reopen Old permit"/);
+    expect(html).toMatch(/class="side-row done-toggle" aria-expanded="false"/);
   });
 });
 
@@ -85,7 +102,6 @@ describe("Shell header from the design", () => {
     expect(html).toContain("<h1>General</h1>");
     expect(html).toContain('placeholder="Search in General"');
     expect(html).toContain('action="/app/search"');
-    expect(html).toContain('aria-label="Back"');
     expect(html).toMatch(/<li aria-current="page">General<\/li>/);
   });
   it("links the pin icon to the room's pinned decisions", () => {

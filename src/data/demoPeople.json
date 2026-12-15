@@ -1,0 +1,12 @@
+[
+  { "email": "demo@example.test", "name": "Robin Rivet", "role": "project_manager", "kind": "staff" },
+  { "email": "sanne.sitewell@example.test", "name": "Sanne Sitewell", "role": "member", "kind": "staff" },
+  { "email": "theo.torque@example.test", "name": "Theo Torque", "role": "member", "kind": "staff" },
+  { "email": "lina.ledger@example.test", "name": "Lina Ledger", "role": "member", "kind": "staff" },
+  { "email": "bram.beam@example.test", "name": "Bram Beam", "role": "member", "kind": "staff" },
+  { "email": "ivy.ironside@example.test", "name": "Ivy Ironside", "role": "member", "kind": "staff" },
+  { "email": "oscar.outlet@example.test", "name": "Oscar Outlet", "role": "member", "kind": "staff" },
+  { "email": "fay.formwork@example.test", "name": "Fay Formwork", "role": "contributor", "kind": "contributor" },
+  { "email": "kit.coldchain@example.test", "name": "Kit Coldchain", "role": "contributor", "kind": "contributor" },
+  { "email": "dirk.ducting@example.test", "name": "Dirk Ducting", "role": "contributor", "kind": "contributor" }
+]

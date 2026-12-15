@@ -35,3 +35,11 @@ export async function createChatroom(form: FormData): Promise<void> {
   if (error) throw error;
   revalidatePath("/app", "layout");
 }
+
+// Marks a thread done or reopens it; set_thread_done lets members and managers through and writes the audit line.
+export async function setThreadDone(form: FormData): Promise<void> {
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("set_thread_done", { p_thread: String(form.get("threadId")), p_done: form.get("done") === "1" });
+  if (error) throw error;
+  revalidatePath("/app", "layout");
+}

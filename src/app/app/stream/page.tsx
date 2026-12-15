@@ -8,11 +8,12 @@ import type { AgentProposal } from "@/domain/agent";
 import { groupReactions } from "@/domain/reactions";
 import type { MentionItem } from "@/domain/mentions";
 import { pagesParam } from "@/domain/paging";
-import { StreamView } from "./StreamView";
+import { StreamView, composerLabels } from "./StreamView";
 import { ThreadPanel } from "./ThreadPanel";
 import { ActionBubble, SuggestionBubble } from "./AgentCards";
 import { AGENT_ADDRESS, proposalHosts } from "@/domain/agent";
 import { ThreadReply } from "./ThreadReply";
+import { setThreadDone } from "../actions";
 import { panelMessages, participantsLine } from "@/domain/threadPanel";
 import { getLocale, getT } from "@/lib/locale";
 import { intlLocale } from "@/lib/messages";
@@ -21,21 +22,23 @@ export const dynamic = "force-dynamic";
 // The agent runs after the send has answered, so it still needs time.
 export const maxDuration = 60;
 
-export default async function StreamPage({ searchParams }: { searchParams: Promise<{ project?: string; room?: string; thread?: string; after?: string; view?: string; source?: string; q?: string; pages?: string }> }) {
+export default async function StreamPage({ searchParams }: { searchParams: Promise<{ project?: string; room?: string; thread?: string; full?: string; after?: string; view?: string; source?: string; q?: string; pages?: string }> }) {
   const t = await getT();
   const locale = intlLocale[await getLocale()];
   const supabase = await supabaseServer();
-  const { project: chosen, room: roomParam, thread: threadParam, after, view, source, q, pages: pagesRaw } = await searchParams;
+  const { project: chosen, room: roomParam, thread: threadParam, full, after, view, source, q, pages: pagesRaw } = await searchParams;
   const pages = pagesParam(pagesRaw);
   const project = currentProject(await listProjects(supabase), chosen);
   if (!project) return <main id="main" className="page"><p>{t("projects.empty")}</p></main>;
   const me = (await supabase.auth.getUser()).data.user?.email ?? undefined;
   const tz = demoProject.timeZone;
   // The chatroom shown: the one in the address if it belongs to this project, else General. None until the chatroom migration is applied.
-  const { data: roomRows } = await supabase.from("chatrooms").select("id, is_general").eq("project_id", project.id);
+  const { data: roomRows } = await supabase.from("chatrooms").select("id, name, is_general").eq("project_id", project.id);
   const room = roomRows?.find((r) => r.id === roomParam) ?? roomRows?.find((r) => r.is_general);
-  const { rows, next } = await listTimelineMessages(supabase, project.id, after, {}, pages, room?.id);
-  const chips = await listThreadChips(supabase, project.id, rows.map((m) => m.id));
+  // A thread opened in the big column reads like a chatroom: its messages in the feed, the composer replying in it.
+  const inThread = full === "1" && threadParam ? threadParam : undefined;
+  const { rows, next } = await listTimelineMessages(supabase, project.id, after, {}, pages, inThread ? undefined : room?.id, inThread);
+  const chips = inThread ? new Map() : await listThreadChips(supabase, project.id, rows.map((m) => m.id));
   const readAt = (await cookies()).get(`stream-read-${project.id}`)?.value;
   const query: StreamQuery = { q, source: source === "email" || source === "app" || source === "teams" ? source : undefined };
   const days = buildStream(filterFeed(rows, query), new Date().toISOString(), tz);
@@ -81,7 +84,7 @@ export default async function StreamPage({ searchParams }: { searchParams: Promi
   const time = new Intl.DateTimeFormat(locale, { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false });
   const date = new Intl.DateTimeFormat(locale, { timeZone: tz, weekday: "long", day: "numeric", month: "long" });
   const fmt = (iso: string) => time.format(new Date(iso));
-  const detail = threadParam ? await getThread(supabase, project.id, threadParam) : null;
+  const detail = threadParam && !inThread ? await getThread(supabase, project.id, threadParam) : null;
   const shown = detail && detail.rootId ? panelMessages(detail.rows, detail.rootId, fmt) : null;
   // CobIA's suggestions and proposals about a message of the thread show under it in the panel, with the same buttons and source link as in the chat.
   const ctx = { t, time, date, canPin: !!canPin, projectId: project.id };
@@ -99,15 +102,26 @@ export default async function StreamPage({ searchParams }: { searchParams: Promi
     }
   }
   const closeHref = `/app/stream?project=${project.id}${room ? `&room=${room.id}` : ""}`;
-  const view_ = <StreamView {...{ t, pages, room: room?.id, chips, base: "/app/stream", query, days, project, rows, next, fresh, linked, proposed, actions, reactions, fileUrls, open, pins, pinned, canPin: !!canPin, mentionItems: mentions, decisions, time, date, now: new Date(), me }} />;
-  if (!detail || !shown?.root) return view_;
-  const rootRow = detail.rows.find((r) => r.id === detail.rootId);
+  const view_ = <StreamView {...{ t, pages, room: room?.id, thread: inThread, chips, base: "/app/stream", query, days, project, rows, next, fresh, linked, proposed, actions, reactions, fileUrls, open, pins, pinned, canPin: !!canPin, mentionItems: mentions, decisions, time, date, now: new Date(), me }} />;
+  // The chat keeps its place in the tree whether or not a thread is open, so opening or closing one keeps the scroll and the draft.
+  const rootRow = detail?.rows.find((r) => r.id === detail.rootId);
+  // A thread opened from the left menu takes the place of the chat; one opened from the chat stays beside it.
+  const panel = detail && shown?.root && <ThreadPanel title={detail.title} participants={participantsLine(detail.rows.map((r) => r.fromName || r.fromAddress), t("thread.others"))} createdBy={rootRow?.fromName || rootRow?.fromAddress || ""} day={rootRow ? date.format(new Date(rootRow.receivedAt)) : ""} root={shown.root} replies={shown.replies} closeHref={closeHref} open={{ href: `${closeHref}&thread=${detail.id}&full=1`, label: t("thread.open") }} done={detail.done} doneLabel={t("thread.done")} actions={
+        <form action={setThreadDone} className="tp-done-form">
+          <input type="hidden" name="threadId" value={detail.id} />
+          <input type="hidden" name="done" value={detail.done ? "0" : "1"} />
+          <button type="submit" className="tp-done" aria-pressed={detail.done}>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            {t(detail.done ? "thread.reopen" : "thread.markDone")}
+          </button>
+        </form>
+      } labels={{ panel: t("thread.panel"), close: t("thread.close"), createdBy: t("thread.createdBy") }}>
+        <ThreadReply projectId={project.id} threadId={detail.id} labels={{ send: t("stream.send") }} composer={composerLabels(t, t("thread.reply"))} mentions={mentions} />
+      </ThreadPanel>;
   return (
     <div className="chat-split chat">
       {view_}
-      <ThreadPanel title={detail.title} participants={participantsLine(detail.rows.map((r) => r.fromName || r.fromAddress), t("thread.others"))} createdBy={rootRow?.fromName || rootRow?.fromAddress || ""} day={rootRow ? date.format(new Date(rootRow.receivedAt)) : ""} root={shown.root} replies={shown.replies} closeHref={closeHref} labels={{ panel: t("thread.panel"), close: t("thread.close"), createdBy: t("thread.createdBy") }}>
-        <ThreadReply projectId={project.id} threadId={detail.id} labels={{ placeholder: t("thread.reply"), send: t("stream.send") }} />
-      </ThreadPanel>
+      {panel}
     </div>
   );
 }

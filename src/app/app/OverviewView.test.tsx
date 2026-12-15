@@ -20,30 +20,26 @@ const data: OverviewData = {
 const render = (d: OverviewData) => renderToStaticMarkup(<OverviewView t={t} data={d} />);
 
 describe("OverviewView", () => {
-  it("shows the headline, metrics, phases, week, decisions with the source link, and the team", () => {
+  it("shows the heading, the four figures, phases, the week, calendar, crew and the suggestion with its source link", () => {
     const html = render(data);
-    for (const s of ["Pump is at risk", "40%", "12", "Complete overall", "Open risks, 1 high", "Civil", "58%", "Order pump", "November 2026", "Resequence install", 'href="/src"', "Gearbox delivery", "Marta K", "See everyone", "Permit approved", "1 overdue"]) expect(html).toContain(s);
-    expect(html).not.toContain("pump@in.example");
+    for (const s of ["<h1>Pump</h1>", "Today, Tuesday", "40%", "2 of 5 tasks are done", "1 overdue", "Waiting for a decision", "1 items need a decision", "Open risks", "1 high", "12 days to Energise", "Progress by group", "Civil", "58%", "6 Dec", "To do", "November 2026", "Resequence install", 'href="/src"', "Gearbox delivery", "Marta K", "See everyone", "Grouped by role", "Permit approved", "Gearbox is late"]) expect(html).toContain(s);
   });
-  it("shows the crew grouped by role with accessible tiles, pending invites and no per-person numbers", () => {
+  it("shows the first crew member with an accessible tile, the head count and Invite only for people who can invite", () => {
     const html = render(data);
-    for (const s of ["Crew", "6 people, grouped by role", 'aria-label="Marta K, Member"', "r.smit@x.example", "Invite pending", "Invite"]) expect(html).toContain(s);
-    expect(html).not.toContain("ov-team");
-  });
-  it("hides the invite button for people who cannot invite and the band when nobody is on the project", () => {
+    for (const s of ["Crew", "6 people", 'aria-label="Marta K, Member"', ">Invite<"]) expect(html).toContain(s);
     expect(render({ ...data, canInvite: false })).not.toContain(">Invite<");
-    expect(render({ ...data, crew: [], crewTotal: 0 })).not.toContain("ov-crew");
+    expect(render({ ...data, crewTotal: 1 })).toContain("1 person");
+    expect(render({ ...data, crew: [], crewTotal: 0 })).not.toContain("ovx-crew");
   });
-  it("links the review button, never applies from the Overview", () => {
+  it("links the review step, never applies from the Overview", () => {
     const html = render(data);
     expect(html).toContain('href="/rv"');
     expect(html).not.toContain("Apply");
   });
-  it("leaves out the suggestion, phases, activity when there is nothing to show", () => {
-    const html = render({ ...data, suggestion: null, phases: [], events: [], health: null, attention: [], overdue: 0, nextMilestone: null });
-    for (const s of ["Resequence install", "Progress by group", "Recent project activity", "1 overdue"]) expect(html).not.toContain(s);
-    expect(html).toContain("Nothing is waiting for you.");
-    expect(html).toContain("No upcoming milestone");
+  it("matches the empty frame when there is nothing to show", () => {
+    const html = render({ ...data, suggestion: null, waiting: 0, phases: [], events: [], health: null, attention: [], overdue: 0, nextMilestone: null, risks: { open: 0, high: 0 } });
+    for (const s of ["Resequence install", "Progress by group", "Recent project activity", "overdue", "ovx-more"]) expect(html).not.toContain(s);
+    for (const s of ["Nothing waiting on you", "0 high", "No upcoming milestone", "—"]) expect(html).toContain(s);
   });
 });
 

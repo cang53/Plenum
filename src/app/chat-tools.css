@@ -1,0 +1,63 @@
+/* Chat tools: the message hover toolbar and the two message boxes (chatroom and thread), one design for both.
+   Loaded after stream.css and thread.css, so these rules are the last word on these pieces. */
+
+/* Hover toolbar: one row of 28px buttons in a white pill above the message's top-right corner. Every popover opens
+   under the toolbar's right edge, so it never runs out of the chat column; ActsMenu keeps one open at a time. */
+.shell .chat .mail.msg .mail-acts, .shell .chat .mail.msg[data-mine] .mail-acts {
+  position: absolute; inset-block-start: -12px; inset-inline-start: auto; inset-inline-end: 16px; z-index: 3;
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 0; padding: 2px;
+  border: 1px solid var(--comp-border); border-radius: 8px; background: var(--surface); box-shadow: 0 2px 6px var(--comp-shadow);
+  transform: none;
+}
+.shell .chat .mail.msg .mail-acts :is(details, .link-pop, .mail-create, form) { position: static; display: flex; margin: 0; }
+.shell .chat .mail.msg .act { box-sizing: border-box; flex: none; flex-direction: row; line-height: 0; width: 26px; height: 24px; min-height: 0; padding: 0; border-radius: 6px; color: var(--comp-icon); font-size: 0; }
+.shell .chat .mail.msg .act::before { display: block; flex: none; width: 15px; height: 15px; }
+.shell .chat .mail.msg .act:hover, .shell .chat .mail.msg .act:focus-visible, .shell .chat .mail.msg details[open] > .act { background: var(--side-selected); color: var(--msg-ink); }
+.act[data-ico="react"] { --ico: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='8.5'/><path d='M8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01'/></svg>"); }
+.shell .chat .mail.msg .act[data-tip]:hover::after, .shell .chat .mail.msg .act[data-tip]:focus-visible::after { inset-block-start: auto; inset-block-end: calc(100% + 8px); inset-inline-start: 50%; inset-inline-end: auto; transform: translateX(-50%); white-space: nowrap; }
+.shell .chat .mail.msg .mail-acts:has(details[open]) .act::after { display: none; }
+
+/* Popovers: one card style, under the toolbar, right-aligned. */
+.shell .chat .mail.msg .mail-acts :is(.react-pick, .link-pop > form, .mail-create > div) {
+  position: absolute; inset-block-start: calc(100% + 6px); inset-inline-start: auto; inset-inline-end: 0; z-index: 4;
+  box-sizing: border-box; margin: 0; padding: 4px; border: 1px solid var(--comp-border); border-radius: 8px;
+  background: var(--surface); box-shadow: var(--elevation-dialog); scroll-margin-block: 12px;
+}
+.shell .chat .mail.msg .mail-acts .react-pick { display: flex; gap: 2px; }
+.shell .chat .mail.msg .mail-acts .react-pick form { position: static; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.shell .chat .mail.msg .react-pick .react { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: none; font-size: 16px; line-height: 1; cursor: pointer; }
+.shell .chat .mail.msg .react-pick .react:hover { background: var(--side-selected); }
+.shell .chat .mail.msg .mail-acts .link-pop > form { display: flex; align-items: center; gap: 4px; width: 240px; }
+.shell .chat .mail.msg .mail-acts .link-pop > form :is(input[name="title"], select) { box-sizing: border-box; flex: 1; min-width: 0; min-height: 0; height: 28px; padding: 0 8px; border: 1px solid var(--comp-border); border-radius: 6px; background: var(--surface); color: var(--msg-ink); font: inherit; font-size: 13px; outline: 0; }
+.shell .chat .mail.msg .mail-acts .link-pop > form :is(input[name="title"], select):focus-visible { border-color: var(--comp-border-focus); box-shadow: 0 0 0 2px color-mix(in srgb, var(--comp-border-focus) 25%, transparent); }
+.shell .chat .mail.msg .mail-acts .link-pop > form .btn { flex: none; min-height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: var(--side-cta); color: var(--side-on-dark); font-size: 13px; font-weight: var(--weight-semibold); }
+.shell .chat .mail.msg .mail-acts .mail-create > div { display: grid; min-width: 8.5rem; }
+.shell .chat .mail.msg .mail-acts .mail-create a { padding: 5px 8px; border-radius: 6px; color: var(--msg-ink); font-size: 13px; text-decoration: none; }
+.shell .chat .mail.msg .mail-acts .mail-create a:hover { background: var(--side-selected); }
+
+/* Message boxes: the chatroom box and the thread's reply box share border, radius, padding, type and send button.
+   The chatroom box keeps attach and @ on the same row as the words; its format bar appears above while typing. */
+.shell .chat .comp, .shell .comp, .tp-reply { box-sizing: border-box; padding: 8px 8px 8px 12px; border: 1px solid var(--comp-border); border-radius: 10px; background: var(--surface); box-shadow: 0 2px 2px var(--comp-shadow); }
+.shell .chat .comp:focus-within, .tp-reply:focus-within { border-color: var(--comp-border-focus); }
+.shell .chat .comp-row { grid-template-rows: auto auto auto auto; align-items: end; }
+.shell .chat .comp-tools { grid-row: 2; align-items: center; gap: 10px; padding: 0 0 6px; margin-block-end: 4px; border-block-end: 1px solid var(--side-line); color: var(--comp-icon); }
+.shell .chat .comp-box, .tp-reply textarea { min-height: 26px; padding: 2px 0; font-size: 14px; line-height: 22px; color: var(--msg-ink); }
+.shell .chat .comp-box { grid-column: 1; grid-row: 3; }
+.shell .chat .comp :is(.clip-btn, .at-btn) { grid-row: 3; display: grid; place-items: center; width: 26px; height: 26px; margin: 0 2px 0 0; color: var(--comp-icon); font-size: 16px; line-height: 1; }
+.shell .chat .comp .clip-btn svg { width: 17px; height: 17px; }
+.shell .chat .comp .at-btn { margin-inline-end: 6px; }
+.shell .chat .comp .at-btn::before { display: none; }
+.shell .chat .comp .send, .tp-reply .send { grid-column: 4; grid-row: 3; display: grid; place-items: center; flex: none; width: 26px; height: 26px; margin: 0; padding: 0; border: 0; border-radius: var(--radius-full); background: var(--side-cta); color: var(--side-on-dark); box-shadow: none; }
+.shell .chat .comp:has(.comp-box:empty) .send, .tp-reply:has(textarea:placeholder-shown) .send { background: var(--comp-send); }
+.shell .chat .comp .send svg, .tp-reply .send svg { width: 18px; height: 18px; }
+.shell .chat .comp .picked { grid-row: 4; }
+
+/* Replying strip: one slim line above the words, the quoted text muted, a small close button at the end. */
+.shell .chat .comp .replying { grid-column: 1 / -1; grid-row: 1; display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 3px 4px 3px 10px; border: 0; border-inline-start: 2px solid var(--side-cta); border-radius: 0 6px 6px 0; background: var(--side-selected); color: var(--text-muted); font-size: 13px; line-height: 20px; }
+.shell .chat .comp .replying span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shell .chat .comp .replying b { color: var(--msg-ink); font-weight: var(--weight-semibold); }
+.shell .chat .comp .replying q { margin-inline-start: 4px; quotes: none; }
+.shell .chat .comp .reply-x { display: grid; place-items: center; flex: none; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 5px; background: none; color: var(--comp-icon); cursor: pointer; }
+.shell .chat .comp .reply-x:hover { background: var(--surface); color: var(--msg-ink); }
+/* The thread box sits on the same baseline as the chatroom box beside it. */
+.thread-panel .tp-reply { margin-block-end: 18px; }

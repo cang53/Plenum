@@ -78,3 +78,22 @@ begin
   if (select chatroom_id from public.messages where id = r) is distinct from (select chatroom_id from public.messages where id = '5c000000-0000-0000-0000-0000000000a1') then raise exception 'agent answer in another chatroom'; end if;
 end $$;
 reset role;
+-- Marking a thread done and reopening it is a member's click; a contributor or outsider cannot.
+set role authenticated;
+do $$
+declare th uuid;
+begin
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', true);
+  th := (select thread_id from public.messages where id = '5c000000-0000-0000-0000-0000000000a1');
+  perform public.set_thread_done(th, true);
+  if (select done_at from public.threads where id = th) is null then raise exception 'thread not marked done'; end if;
+  perform public.set_thread_done(th, false);
+  if (select done_at from public.threads where id = th) is not null then raise exception 'thread not reopened'; end if;
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000d', true);
+  begin perform public.set_thread_done(th, true); raise exception 'contributor marked a thread done';
+  exception when insufficient_privilege then null; end;
+  perform set_config('request.jwt.claim.sub', '99999999-9999-9999-9999-999999999999', true);
+  begin perform public.set_thread_done(th, true); raise exception 'outsider marked a thread done';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;

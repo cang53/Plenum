@@ -88,6 +88,11 @@
   --side-bg: #f7f7f8; --side-line: #dadadd; --side-ink: #10111d; --side-icon: #555760; --side-muted: #77777e; --side-chev: #99999e;
   --side-badge-bg: #eeeef0; --side-badge-border: #d9d9dc; --side-selected: #ededf0; --side-selected-ink: #087ef5; --side-thread-line: #d3d3d5;
   --side-plus-bg: #a7a9ad; --side-cta: #1786fb; --side-cta-border: #0074ed; --side-emblem: #101021; --side-on-dark: #ffffff; --side-detail: #ffffff;
+  /* Sidebar, top bar and Overview, from the "Line 4 retrofit · Open overview" frame */
+  --nav-bg: #ffffff; --nav-line: #e5eaf2; --nav-ink: #18243b; --nav-icon: #68758c; --nav-active-bg: #edf3ff; --nav-accent: #3267e3;
+  --nav-field: #f7f9fd; --nav-btn-ink: #53627c; --nav-sep: #b9c2d1; --nav-badge-bg: #fdecee; --nav-badge-ink: #ba3a4b; --nav-on-accent: #ffffff;
+  --ov-muted: #738098; --ov-line: #e7ebf2; --ov-track: #ebeff6; --ov-ok: #258367; --ov-warn: #b96e38; --ov-faint: #acb6c6;
+  --ov-weekend: #8793a8; --ov-task: #8e9ab0; --ov-todo: #aab5c6; --ov-blocked: #cb8b42; --ov-phase-2: #289d8d; --ov-phase-3: #8964c9;
 
   /* Radius */
   --radius-sm: 0.375rem;
@@ -98,23 +103,29 @@
   --radius-xl: 1rem;
   --radius-full: 999rem;
 
-  /* Type: the system UI font, SF on Apple devices */
+  /* Type: Inter (matches the Figma files), SF as fallback. Scale follows the common
+     SaaS ramp (Linear, Vercel, Stripe): 14px body, whole-pixel steps, no in-between sizes. */
   --font: "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
-  --text-xs: 0.75rem;
-  --text-sm: 0.8125rem;
-  --text-base: 0.9375rem;
-  --text-md: 1.0625rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.3125rem;
-  --text-2xl: 2rem;
-  --text-3xl: 2.25rem;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-2xs: 0.6875rem; /* 11 micro labels */
+  --text-xs: 0.75rem;    /* 12 meta, captions */
+  --text-sm: 0.8125rem;  /* 13 secondary UI */
+  --text-base: 0.875rem; /* 14 body, controls */
+  --text-md: 1rem;       /* 16 card titles */
+  --text-lg: 1.125rem;   /* 18 section titles */
+  --text-xl: 1.25rem;    /* 20 page titles */
+  --text-2xl: 1.5rem;    /* 24 */
+  --text-3xl: 1.875rem;  /* 30 hero numbers */
   --weight-normal: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
   --line-tight: 1.25;
-  --line-normal: 1.35;
+  --line-normal: 1.45;
+  --line-relaxed: 1.6;
   --tracking-tight: -0.02em;
+  --tracking-snug: -0.011em;
+  --tracking-caps: 0.06em;
 
   /* Spacing */
   --s1: 0.25rem;
@@ -130,7 +141,7 @@
   --target: 2.75rem;
   --control-h: 2rem;
   --top: 3.5rem;
-  --sidebar-w: 335px;
+  --sidebar-w: 261px;
   --focus-width: 2px;
   --focus-offset: 3px;
   --disabled: 0.45;
@@ -182,6 +193,10 @@
   --side-bg: #121412; --side-line: #30342e; --side-ink: #f2f3ef; --side-icon: #c3c7bd; --side-muted: #9ea397; --side-chev: #9ea397;
   --side-badge-bg: #262925; --side-badge-border: #30342e; --side-selected: #2a2d29; --side-selected-ink: #75b1ff; --side-thread-line: #3a3e38;
   --side-plus-bg: #5b6058; --side-cta: #1786fb; --side-cta-border: #0074ed; --side-emblem: #f2f3ef; --side-detail: #121412;
+  --nav-bg: #121412; --nav-line: #30342e; --nav-ink: #f2f3ef; --nav-icon: #a3a99c; --nav-active-bg: #1e2a40; --nav-accent: #75b1ff;
+  --nav-field: #1c1e1b; --nav-btn-ink: #c3c7bd; --nav-sep: #5b6058; --nav-badge-bg: #4a1f26; --nav-badge-ink: #ffb3bd; --nav-on-accent: #0b1220;
+  --ov-muted: #9ea397; --ov-line: #30342e; --ov-track: #262925; --ov-ok: #5fd07f; --ov-warn: #e0a06a; --ov-faint: #5b6058;
+  --ov-weekend: #7d8377; --ov-task: #9ea397; --ov-todo: #7d8377; --ov-blocked: #e0a06a; --ov-phase-2: #4fc3b1; --ov-phase-3: #b596ea;
   --surface: #1c1e1b;
   --surface-subtle: #121412;
   --surface-muted: #262925;

@@ -3,6 +3,7 @@ import { currentProject, listInvitations, listMembers, listProjects } from "@/da
 import { isExpired, ROLES } from "@/domain/invitations";
 import { ACTIONS, can } from "@/domain/permissions";
 import { initials } from "@/domain/board";
+import { faceStyle } from "@/lib/avatars";
 import { getT } from "@/lib/locale";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { changeRole, invite, removeMember, resend, withdraw } from "./actions";
@@ -25,7 +26,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
           <tbody>
             {members.map((m) => (
               <tr key={m.userId}>
-                <td><span className="row-actions"><span className="av" aria-hidden="true">{initials(m.name)}</span><span>{m.name}<br /><small className="meta">{m.email}</small></span></span></td>
+                <td><span className="row-actions"><span className="av" aria-hidden="true" style={faceStyle(m.email)}>{initials(m.name)}</span><span>{m.name}<br /><small className="meta">{m.email}</small></span></span></td>
                 <td>
                   <form action={changeRole} className="inline-form">
                     <input type="hidden" name="projectId" value={project.id} />

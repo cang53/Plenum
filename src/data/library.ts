@@ -1,8 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export type LibraryDoc = { id: string; title: string; bodyText: string; filename: string | null; contentType: string | null; sizeBytes: number | null; storagePath: string | null; folderPath: string; createdAt: string };
-const COLS = "id, title, body_text, filename, content_type, size_bytes, storage_path, folder_path, created_at";
-const map = (r: Record<string, unknown>): LibraryDoc => ({ id: r.id as string, title: r.title as string, bodyText: (r.body_text as string) ?? "", filename: (r.filename as string) ?? null, contentType: (r.content_type as string) ?? null, sizeBytes: (r.size_bytes as number) ?? null, storagePath: (r.storage_path as string) ?? null, folderPath: (r.folder_path as string) ?? "", createdAt: r.created_at as string });
+// by: who added it; source: for a lesson, the project it was written from (name null when this person cannot see that project).
+export type LibraryDoc = { id: string; title: string; bodyText: string; filename: string | null; contentType: string | null; sizeBytes: number | null; storagePath: string | null; folderPath: string; createdAt: string; by: string | null; source: { id: string; name: string | null } | null };
+const COLS = "id, title, body_text, filename, content_type, size_bytes, storage_path, folder_path, created_at, source_project_id, author:created_by(display_name), source:source_project_id(name)";
+const map = (r: Record<string, unknown>): LibraryDoc => ({ id: r.id as string, title: r.title as string, bodyText: (r.body_text as string) ?? "", filename: (r.filename as string) ?? null, contentType: (r.content_type as string) ?? null, sizeBytes: (r.size_bytes as number) ?? null, storagePath: (r.storage_path as string) ?? null, folderPath: (r.folder_path as string) ?? "", createdAt: r.created_at as string,
+  by: (r.author as { display_name: string | null } | null)?.display_name ?? null,
+  source: r.source_project_id ? { id: r.source_project_id as string, name: (r.source as { name: string } | null)?.name ?? null } : null });
 
 // The shared "lessons learned" folder of a workspace. Row-level security limits it to the workspace's staff.
 export async function listLessons(client: SupabaseClient, workspaceId: string): Promise<LibraryDoc[]> {
@@ -29,9 +32,9 @@ export async function createFolder(client: SupabaseClient, projectId: string, pa
   if (error && error.code !== "23505") throw error;
 }
 
-export type NewDoc = { id: string; workspaceId: string; projectId: string | null; folderPath: string; title: string; bodyText: string; filename: string | null; contentType: string | null; sizeBytes: number | null; storagePath: string | null };
+export type NewDoc = { id: string; workspaceId: string; projectId: string | null; sourceProjectId?: string | null; folderPath: string; title: string; bodyText: string; filename: string | null; contentType: string | null; sizeBytes: number | null; storagePath: string | null };
 export async function addDoc(client: SupabaseClient, d: NewDoc): Promise<void> {
-  const { error } = await client.from("library_documents").insert({ id: d.id, workspace_id: d.workspaceId, project_id: d.projectId, folder: d.projectId ? "project" : "lessons", folder_path: d.folderPath, title: d.title, body_text: d.bodyText, filename: d.filename, content_type: d.contentType, size_bytes: d.sizeBytes, storage_path: d.storagePath });
+  const { error } = await client.from("library_documents").insert({ id: d.id, workspace_id: d.workspaceId, project_id: d.projectId, folder: d.projectId ? "project" : "lessons", source_project_id: d.sourceProjectId ?? null, folder_path: d.folderPath, title: d.title, body_text: d.bodyText, filename: d.filename, content_type: d.contentType, size_bytes: d.sizeBytes, storage_path: d.storagePath });
   if (error) throw error;
 }
 

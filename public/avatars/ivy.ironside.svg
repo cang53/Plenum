@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Illustrated avatar">
+<circle cx="32" cy="32" r="32" fill="#B9D8F0"/>
+
+<path d="M12 64 Q12 46 32 46 Q52 46 52 64 Z" fill="#8A3C5D"/>
+<rect x="28" y="38" width="8" height="10" rx="3" fill="#C68A62"/>
+<circle cx="32" cy="28" r="14" fill="#C68A62"/>
+<circle cx="20" cy="17" r="6" fill="#8C8C8C"/><circle cx="26" cy="14" r="6" fill="#8C8C8C"/><circle cx="32" cy="17" r="6" fill="#8C8C8C"/><circle cx="38" cy="14" r="6" fill="#8C8C8C"/><circle cx="44" cy="17" r="6" fill="#8C8C8C"/>
+<circle cx="27" cy="30" r="1.6" fill="#2B2B2B"/><circle cx="37" cy="30" r="1.6" fill="#2B2B2B"/>
+<g fill="none" stroke="#2B2B2B" stroke-width="1.4"><circle cx="27" cy="30" r="3.6"/><circle cx="37" cy="30" r="3.6"/><path d="M30.6 30 H33.4"/></g>
+<path d="M27 35 Q32 39 37 35" fill="none" stroke="#2B2B2B" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

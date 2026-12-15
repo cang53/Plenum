@@ -24,25 +24,34 @@ describe("ItemsTable", () => {
     expect(html).toContain(t("items.noItems", "en"));
     expect(html).not.toContain("<table");
   });
-  it("lists tasks flat, blocked first then in progress, to do and done, with a supporting line and icon status", () => {
+  it("lists tasks in one band per status, blocked first then in progress, to do and done, each with its count and no status column", () => {
     const rows = [item, { ...item, id: "3", title: "Order glass", status: "blocked", details: "Awaiting sign-off\nmore" }, { ...item, id: "4", title: "Old", status: "done" }].map((i) => ({ item: i }));
     const html = renderToStaticMarkup(<ItemsTable kind="task" t={T} rows={rows} today="2026-10-27" />);
     expect(html.indexOf("Order glass")).toBeLessThan(html.indexOf("Pour slab"));
     expect(html.indexOf("Pour slab")).toBeLessThan(html.indexOf("Old"));
     expect(html).toContain('<span class="meta">Awaiting sign-off</span>');
-    expect(html).toContain("⊘ Blocked");
+    expect(html).toMatch(/data-status="blocked".*band-name">Blocked<.*band-count">1</);
+    expect(html).not.toContain("state-blocked");
     expect(html).not.toContain("items-group");
+  });
+  it("shows the task code, an add link on each band, and Add date where a task has none", () => {
+    const html = renderToStaticMarkup(<ItemsTable kind="task" t={T} project="Pump skid P-204" addHref="/new" sheetHref={(id) => `/s/${id}`} rows={[{ item: { ...item, number: 14, dueDate: null } }]} />);
+    expect(html).toContain('<span class="item-code">P-204-14</span>');
+    expect(html).toContain('class="band-add" href="/new"');
+    expect(html).toContain('class="add-date" href="/s/1">Add date');
   });
   it("flags an open task past its due date as overdue", () => {
     const late = { ...item, dueDate: "2026-10-23" } as ManualItem;
     expect(renderToStaticMarkup(<ItemsTable kind="task" t={T} rows={[{ item: late }]} today="2026-10-27" />)).toContain("overdue");
     expect(renderToStaticMarkup(<ItemsTable kind="task" t={T} rows={[{ item: { ...late, status: "done" } }]} today="2026-10-27" />)).not.toContain("overdue");
   });
-  it("shows the chosen columns: owner name, priority icon and word, phase name", () => {
+  it("shows the chosen columns: owner initials and name, priority word, phase name with its colour", () => {
     const owned = { ...item, ownerId: "u1", site: "North", priority: "high", phaseId: "p1" } as ManualItem;
     const html = renderToStaticMarkup(<ItemsTable kind="task" t={T} columns={["owner", "priority", "phase", "site"]} owners={{ u1: "Ana Kok" }} phases={{ p1: "Site works" }} rows={[{ item: owned }]} />);
     expect(html).toContain("Ana Kok");
-    expect(html).toContain("! High");
+    expect(html).toContain('<span class="who-av" aria-hidden="true">AK</span>Ana Kok');
+    expect(html).toContain('class="pri pri-high"');
+    expect(html).toMatch(/class="grp grp-\d">Site works/);
     expect(html).toContain("High");
     expect(html).toContain("Site works");
     expect(html).toContain("North");

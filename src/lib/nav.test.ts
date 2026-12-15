@@ -17,7 +17,7 @@ describe("navItems", () => {
   });
   it("puts the rail pages in the canvas order", () => {
     const rail = navItems("member", false).filter((i) => i.group === "rail").map((i) => i.path);
-    expect(rail).toEqual(["/app", "/app/stream", "/app/gantt", "/app/board", "/app/items", "/app/risks", "/app/library", "/app/reports", "/app/members"]);
+    expect(rail).toEqual(["/app", "/app/stream", "/app/gantt", "/app/board", "/app/items", "/app/timelines", "/app/agent", "/app/risks", "/app/library", "/app/reports", "/app/members"]);
   });
   it("keeps settings in the top bar and the inbox out of the list", () => {
     const items = navItems("project_manager", true);
@@ -30,6 +30,6 @@ describe("navItems settings group", () => {
   it("lists charter and privacy in settings, not the account menu", () => {
     const items = navItems("member", false);
     for (const p of ["/app/charter", "/app/privacy"]) expect(items.find((i) => i.path === p)?.group).toBe("settings");
-    expect(items.filter((i) => i.group === "more").map((i) => i.path)).toEqual(["/app/timelines"]);
+    expect(items.filter((i) => i.group === "more").map((i) => i.path)).toEqual([]);
   });
 });

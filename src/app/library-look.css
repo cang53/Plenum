@@ -1,0 +1,100 @@
+/* Library in the Tasks style: no title, a second bar under the top bar with the search and Add file,
+   then quiet section labels, white tiles with a hairline, and the files table on hairlines. */
+.shell-main:has(.lb) { background: var(--nav-bg); }
+.shell-body:has(> .lb) { padding: 0 48px 32px; }
+.lb .lb-main { gap: 28px; }
+
+/* Second bar: edge to edge, 52px, sticky. */
+.lb .lb-head.panel { position: sticky; top: 0; z-index: 5; flex-wrap: nowrap; gap: 12px; box-sizing: border-box; height: 52px; margin: 0 -48px; padding: 0 20px; border: 0; border-bottom: 1px solid var(--nav-line); border-radius: 0; background: var(--nav-bg); box-shadow: none; }
+.lb.lb-with-preview .lb-head.panel { margin-inline-end: 0; }
+.lb .lb-search { flex: 1; max-width: 420px; }
+.lb .lb-search input[type="search"] { width: 100%; height: 32px; padding: 0 12px 0 36px; border: 1px solid var(--nav-line); border-radius: 8px; background: var(--nav-field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2368758c' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M20 20l-4.2-4.2'/%3E%3C/svg%3E") 11px center / 16px no-repeat; box-shadow: none; color: var(--nav-ink); font-size: 13px; }
+.lb .lb-search input[type="search"]::placeholder { color: var(--ov-muted); }
+.lb .lb-search input[type="search"]:focus { border-color: var(--nav-accent); outline: 0; box-shadow: 0 0 0 3px var(--nav-active-bg); }
+.lb .lb-upload { margin-inline-start: auto; }
+.lb .lb-upload > summary.btn { display: inline-flex; align-items: center; height: 32px; min-height: 32px; padding: 0 16px 0 14px; border: 0; border-radius: 8px; background: var(--nav-accent); color: var(--nav-on-accent); font-size: 12px; font-weight: var(--weight-semibold); }
+
+/* Section labels: small capitals, like "Chats & linked threads". */
+.lb .lb-sec > h2 { margin-bottom: 12px; color: var(--ov-muted); font-size: 11px; line-height: 13px; font-weight: var(--weight-semibold); letter-spacing: .04em; text-transform: uppercase; }
+.lb .lb-main > .lb-sec:first-of-type { margin-top: 0; }
+
+/* Tiles: white, hairline, 10px corners; the open folder is light blue. */
+.lb .lb-tile.panel { border: 1px solid var(--nav-line); border-radius: 10px; background: var(--nav-bg); box-shadow: none; color: var(--nav-ink); }
+.lb .lb-tile.panel:hover { border-color: var(--nav-sep); background: var(--nav-field); }
+.lb .lb-tile.panel[aria-current] { border-color: var(--nav-accent); background: var(--nav-active-bg); }
+.lb .lb-tile b { color: var(--nav-ink); font-size: 14px; font-weight: var(--weight-semibold); }
+.lb .lb-tile small { color: var(--ov-muted); font-size: 12px; }
+
+/* Files: no panel, a 22px heading, then the table on hairlines like the task list. */
+.lb .lb-table-wrap.panel { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.lb .lb-table-top h2 { color: var(--nav-ink); font-size: 22px; line-height: 27px; font-weight: var(--weight-semibold); }
+.lb .lb-table-top .rk-add > summary.btn { height: 30px; min-height: 30px; padding: 0 12px; border: 1px solid var(--nav-line); border-radius: 7px; background: var(--nav-field); color: var(--nav-btn-ink); font-size: 12px; font-weight: var(--weight-medium); }
+.lb .lb-table { margin-top: 14px; }
+.lb .lb-table thead th { padding: 0 16px 11px 0; border: 0; border-bottom: 1px solid var(--ov-line); background: none; color: var(--ov-muted); font-size: 12px; line-height: 15px; font-weight: var(--weight-medium); text-align: start; }
+.lb .lb-table thead th:first-child, .lb .lb-table tbody td:first-child { padding-inline-start: 12px; }
+.lb .lb-table tbody td { height: 52px; padding: 0 16px 0 0; border: 0; border-bottom: 1px solid var(--ov-line); background: none; color: var(--ov-muted); font-size: 13px; }
+.lb .lb-table tbody tr:hover td { background: var(--nav-field); }
+.lb .lb-table .lb-name { color: var(--nav-ink); font-size: 14px; font-weight: var(--weight-semibold); }
+.lb .lb-origin a[aria-current] { color: var(--nav-accent); }
+@media (max-width: 47.5rem) { .shell-body:has(> .lb) { padding: 0 16px 24px; } .lb .lb-head.panel { margin: 0 -16px; padding: 0 12px; } }
+
+/* Second bar, file explorer style: up, list/grid and sort on the left with the search, New folder and Add file on the right.
+   Every control in the bar is 32px tall and 13px type, so nothing looks bigger than its neighbour. */
+.lb .lb-head.panel { gap: 10px; }
+.lb .lb-tools { display: flex; align-items: center; gap: 6px; }
+.lb .lb-tool, .lb .lb-seg a, .lb .lb-tool-text { display: inline-grid; place-items: center; box-sizing: border-box; height: 32px; min-width: 32px; padding: 0; border: 1px solid var(--nav-line); border-radius: 8px; background: var(--nav-field); color: var(--nav-btn-ink); font-size: 13px; line-height: 16px; font-weight: var(--weight-medium); text-decoration: none; cursor: pointer; }
+.lb .lb-tool:hover:not([aria-disabled]), .lb .lb-seg a:hover, .lb .lb-tool-text:hover { background: var(--nav-bg); border-color: var(--nav-sep); }
+.lb .lb-tool[aria-disabled] { opacity: .4; cursor: default; }
+.lb .lb-seg { display: inline-flex; border-radius: 8px; }
+.lb .lb-seg a { border-radius: 0; border-inline-start-width: 0; }
+.lb .lb-seg a:first-child { border-inline-start-width: 1px; border-start-start-radius: 8px; border-end-start-radius: 8px; }
+.lb .lb-seg a:last-child { border-start-end-radius: 8px; border-end-end-radius: 8px; }
+.lb .lb-seg a[aria-current] { background: var(--nav-active-bg); border-color: var(--nav-accent); color: var(--nav-accent); }
+.lb .lb-seg a[aria-current] + a { border-inline-start-width: 1px; }
+.lb .lb-sort { position: relative; }
+.lb .lb-sort > summary { display: inline-flex; align-items: center; gap: 8px; padding: 0 10px 0 12px; list-style: none; }
+.lb .lb-sort > summary::-webkit-details-marker { display: none; }
+.lb .lb-sort .lb-menu-pop { inset-inline: 0 auto; min-width: 11rem; }
+.lb .lb-sort .lb-menu-pop a[aria-current] { font-weight: var(--weight-semibold); }
+.lb .lb-search { flex: 1; max-width: 360px; }
+.lb .lb-search input[type="search"] { font-size: 13px; line-height: 16px; }
+.lb .lb-acts { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.lb .lb-upload { margin-inline-start: 0; }
+.lb .lb-acts .rk-add { position: relative; }
+.lb .lb-acts .rk-pop { inset-inline: auto 0; }
+.lb .lb-acts .rk-add > summary.btn { display: inline-flex; align-items: center; height: 32px; min-height: 32px; padding: 0 14px; border-radius: 8px; font-size: 13px; line-height: 16px; font-weight: var(--weight-semibold); }
+.lb .lb-newfolder > summary.btn { border: 1px solid var(--nav-line); background: var(--nav-field); color: var(--nav-btn-ink); font-weight: var(--weight-medium); }
+.lb .lb-upload > summary.btn { font-size: 13px; }
+.lb .lb-grid .lb-tile.panel[aria-current] { border-color: var(--nav-accent); background: var(--nav-active-bg); }
+@media (max-width: 47.5rem) { .lb .lb-head.panel { flex-wrap: wrap; height: auto; padding-block: 8px; } .lb .lb-search { flex: 1 1 100%; max-width: none; order: 3; } }
+
+/* Top bar breadcrumb: one size, one weight, one line height; only the colour sets the current page apart. */
+.head-crumbs :is(ol, li, a) { font-size: 14px; line-height: 20px; font-weight: 500; }
+.head-crumbs li[aria-current="page"] { color: var(--nav-ink, var(--text)); }
+
+/* Selecting files: a tinted row with an accent edge, a focus ring on the row the arrows are on, and a slim bar with the count. */
+.lb .lb-table tbody tr[data-key] { cursor: default; outline: 0; user-select: none; }
+.lb .lb-table tbody tr[aria-selected="true"] td { background: var(--nav-active-bg); }
+.lb .lb-table tbody tr[aria-selected="true"] td:first-child { box-shadow: inset 3px 0 0 var(--nav-accent); }
+.lb .lb-table tbody tr[data-key]:focus-visible td { background: color-mix(in srgb, var(--nav-accent) 8%, var(--nav-bg)); }
+.lb .lb-table tbody tr[data-key]:focus-visible td:first-child { box-shadow: inset 3px 0 0 var(--nav-accent); }
+.lb .lb-table tbody tr[aria-selected="true"]:focus-visible td { background: var(--nav-active-bg); }
+.lb .lb-table .lb-name { cursor: default; }
+.lb .lb-selbar { position: sticky; inset-block-end: 16px; z-index: 6; display: flex; align-items: center; gap: 8px; min-height: 40px; margin: 12px 0 0; padding: 0 8px 0 16px; border: 1px solid var(--nav-accent); border-radius: 10px; background: var(--nav-active-bg); color: var(--nav-ink); font-size: 13px; box-shadow: 0 6px 20px rgb(15 23 42 / .12); }
+.lb .lb-selbar b { margin-inline-end: auto; font-weight: var(--weight-semibold); }
+.lb .lb-selbtn { height: 26px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--nav-ink); font: inherit; font-size: 12.5px; font-weight: var(--weight-medium); cursor: pointer; }
+.lb .lb-selbtn:hover { background: color-mix(in srgb, var(--nav-accent) 14%, transparent); }
+.lb .lb-selbtn.lb-danger { color: var(--danger); }
+
+/* The round selector: an empty ring on the left of each row (and in the header for all rows), filled blue with a tick when selected. */
+.lb .lb-table .lb-pick { width: 44px; padding-inline: 14px 0 !important; }
+.lb .lb-round { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 1.5px solid var(--nav-sep, #c5cdd9); border-radius: 50%; background: var(--nav-bg); color: #fff; cursor: pointer; transition: background-color .12s ease, border-color .12s ease, box-shadow .12s ease; }
+.lb .lb-round:hover { border-color: var(--nav-accent); box-shadow: 0 0 0 3px var(--nav-active-bg); }
+.lb .lb-round:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 2px; }
+.lb .lb-round[aria-checked="true"], .lb .lb-round[aria-checked="mixed"] { border-color: var(--nav-accent); background: var(--nav-accent); }
+.lb .lb-round[aria-checked="true"]::after { content: ""; width: 9px; height: 5px; margin-top: -2px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: -45deg; }
+.lb .lb-round[aria-checked="mixed"]::after { content: ""; width: 8px; height: 2px; border-radius: 1px; background: currentColor; }
+.lb .lb-table thead th.lb-pick { padding-block-end: 8px; }
+.lb .lb-table tbody td:first-child { padding-inline-start: 14px; }
+.lb .lb-table thead th:first-child { padding-inline-start: 14px; }
+.lb .lb-table tbody td:nth-child(2), .lb .lb-table thead th:nth-child(2) { padding-inline-start: 4px; }

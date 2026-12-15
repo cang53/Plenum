@@ -7,13 +7,18 @@
 @import "./timeline.css";
 @import "./stream.css";
 @import "./thread.css";
+@import "./chatroom.css";
+@import "./chat-tools.css";
+@import "./chat-look.css";
 @import "./gantt.css";
 @import "./pop.css";
 @import "./timelines.css";
 @import "./items.css";
+@import "./items-list.css";
 @import "./risks.css";
 @import "./planstudio.css";
 @import "./library.css";
+@import "./library-look.css";
 @import "./timesheet.css";
 @import "./approvals.css";
 @import "./states.css";
@@ -28,6 +33,12 @@ body {
   background: var(--ground);
   color: var(--ink);
   font-family: var(--font);
+  font-size: var(--text-base);
+  line-height: var(--line-normal);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 .home {
@@ -265,5 +276,7 @@ td {
 *:hover { scrollbar-color: var(--border-strong) transparent; }
 
 /* Headings and metric numbers are semibold; figures line up. */
-h1, h2, h3, h4 { font-weight: var(--weight-semibold); }
+h1, h2, h3, h4 { font-weight: var(--weight-semibold); line-height: var(--line-tight); letter-spacing: var(--tracking-snug); }
+h1, h2 { letter-spacing: var(--tracking-tight); }
+code, kbd, pre, samp { font-family: var(--font-mono); }
 time, .count, .num, .metric, td, .ov-num { font-variant-numeric: tabular-nums; }

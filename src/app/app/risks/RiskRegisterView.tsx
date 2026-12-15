@@ -9,7 +9,6 @@ export const EXTRA_COLS = ["likelihood", "severity", "remediation", "activity", 
 export type ExtraCol = (typeof EXTRA_COLS)[number];
 const KINDS: Kind[] = ["all", "risk", "issue"];
 const LEVELS = [1, 2, 3, 4, 5];
-const TONE = { low: "c-green", medium: "c-amber", high: "c-red" } as const;
 
 type Props = { t: (key: MessageKey) => string; project: { id: string; name: string }; items: RiskRow[]; codes: Map<string, string>; owner: (id: string | null) => string; kind: Kind; cell: string | null; href: (kind: Kind, cell: string | null) => string; add: (form: FormData) => void | Promise<void>; analysis?: React.ReactNode; cols?: ExtraCol[]; activity?: (id: string | null) => string };
 
@@ -28,9 +27,16 @@ export function RiskRegisterView({ t, project, items, codes, owner, kind, cell, 
   ];
   const forMatrix = items.filter((i) => i.status === "open" && (kind === "all" || i.kind === kind));
   return (
-    <main id="main" className="page">
+    <main id="main" className="page rk-page">
+      {/* Second bar under the top bar: the kind filters on the left, Add on the right. */}
       <div className="rk-head">
-        <div><h1 className="h1">{t("app.risks")}</h1><p className="subline">{t("risks.subtitle")}</p></div>
+        <h1 className="sr-only">{t("app.risks")}</h1>
+        <nav className="fpills rk-seg" aria-label={t("risks.filter")}>
+          {KINDS.map((k) => (
+            <a key={k} className="fpill" href={href(k, null)} aria-current={kind === k ? "page" : undefined}>{t(`risks.filter.${k}` as MessageKey)} <span className="rk-count">{k === "all" ? items.length : items.filter((i) => i.kind === k).length}</span></a>
+          ))}
+          {cell && <a href={href(kind, null)} className="fpill rk-clear">{t("risks.clearCell")} ✕</a>}
+        </nav>
         <div className="rk-actions">
           <details className="rk-add">
             <summary className="btn btn-primary">{t("risks.addNew")}</summary>
@@ -49,22 +55,12 @@ export function RiskRegisterView({ t, project, items, codes, owner, kind, cell, 
       <div className="metrics">
         {metrics.map((m) => <div key={m.label} className="metric"><b>{m.value}</b><span className="muted">{m.label}</span></div>)}
       </div>
-      <nav className="fpills rk-seg" aria-label={t("risks.filter")}>
-        {KINDS.map((k) => (
-          <a key={k} className="fpill" href={href(k, null)} aria-current={kind === k ? "page" : undefined}>{t(`risks.filter.${k}` as MessageKey)} <span className="rk-count">{k === "all" ? items.length : items.filter((i) => i.kind === k).length}</span></a>
-        ))}
-        {cell && <a href={href(kind, null)} className="fpill rk-clear">{t("risks.clearCell")} ✕</a>}
-      </nav>
-      <div className="rk-grid">
-        <section className="panel rk-card" aria-labelledby="rk-m">
-          <div className="rk-card-top"><h2 id="rk-m">{t("risks.matrix")}</h2><span className="rk-tag">{t("risks.matrixAxes")}</span></div>
-          <RiskMatrix items={forMatrix} hrefFor={(c) => href(kind, c)} label={t("risks.matrix")} selected={cell} />
-          <p className="meta">{t("risks.matrixHint")}</p>
-        </section>
-        <section className="panel rk-card" aria-labelledby="rk-l">
+      {/* The register on the left, the matrix in a side column, as on the Overview. */}
+      <div className="rk-cols">
+        <section className="rk-reg" aria-labelledby="rk-l">
           <div className="rk-card-top">
-            <h2 id="rk-l">{t("risks.listTitle")}</h2>
-            <details className="rk-add rk-cols">
+            <h2 id="rk-l">{t("risks.listTitle")} <span className="rk-total">{shown.length}</span></h2>
+            <details className="rk-add rk-cols-pick">
               <summary className="btn btn-soft btn-sm">{t("items.cols")}</summary>
               <form method="get" className="rk-pop">
                 <input type="hidden" name="project" value={project.id} />
@@ -75,7 +71,7 @@ export function RiskRegisterView({ t, project, items, codes, owner, kind, cell, 
               </form>
             </details>
           </div>
-          {shown.length === 0 ? <p>{t("risks.empty")}</p> : (
+          {shown.length === 0 ? <p className="rk-empty">{t("risks.empty")}</p> : (
             <div className="rk-table tablewrap">
               <table className="dt">
                 <thead><tr><th scope="col">{t("risks.id")}</th><th scope="col">{t("risks.newTitle")}</th><th scope="col">{t("risks.score")}</th><th scope="col">{t("risks.due")}</th>{cols.map((c) => <th key={c} scope="col">{t(head[c])}</th>)}<th scope="col"><span className="sr-only">{t("risks.view")}</span></th></tr></thead>
@@ -87,11 +83,11 @@ export function RiskRegisterView({ t, project, items, codes, owner, kind, cell, 
                     return (
                       <tr key={r.id}>
                         <td className="rk-id">{codes.get(r.id)}</td>
-                        <td><a href={to}>{r.title}</a><span className="rk-sub">{t(`risks.kind.${r.kind}` as MessageKey)} · {owner(r.ownerId)}{r.status === "closed" ? ` · ${t("risk.closed")}` : ""}</span></td>
-                        <td><span className={`chip ${TONE[band]}`}>{score} · {t(`risks.band.${band}` as MessageKey)}</span></td>
-                        <td>{r.dueDate ?? ""}</td>
+                        <td><a href={to}>{r.title}</a><span className="rk-sub"><span className={`rk-kind rk-kind-${r.kind}`}>{t(`risks.kind.${r.kind}` as MessageKey)}</span> · {owner(r.ownerId)}{r.status === "closed" ? ` · ${t("risk.closed")}` : ""}</span></td>
+                        <td><span className={`rk-score rk-score-${band}`}>{score} · {t(`risks.band.${band}` as MessageKey)}</span></td>
+                        <td className="rk-due">{r.dueDate ?? <span className="rk-none">–</span>}</td>
                         {cols.map((c) => <td key={c}>{cell_(r, c)}</td>)}
-                        <td><a className="btn btn-soft btn-sm" href={to}>{t("risks.view")}</a></td>
+                        <td className="rk-go"><a href={to} aria-label={`${t("risks.view")}: ${r.title}`}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 7l5 5-5 5" /></svg></a></td>
                       </tr>
                     );
                   })}
@@ -100,6 +96,12 @@ export function RiskRegisterView({ t, project, items, codes, owner, kind, cell, 
             </div>
           )}
         </section>
+        <aside className="rk-side" aria-labelledby="rk-m">
+          <div className="rk-card-top"><h2 id="rk-m">{t("risks.matrix")}</h2></div>
+          <p className="rk-tag">{t("risks.matrixAxes")}</p>
+          <RiskMatrix items={forMatrix} hrefFor={(c) => href(kind, c)} label={t("risks.matrix")} selected={cell} />
+          <p className="meta">{t("risks.matrixHint")}</p>
+        </aside>
       </div>
       {analysis}
     </main>

@@ -2,20 +2,18 @@ import { supabaseServer } from "@/auth/supabase";
 import { listManualItems, listSourceMessages, listPendingSuggestions, listPlanChoices, type ManualItem } from "@/data/live";
 import { currentProject, listMembers, listProjects } from "@/data/projects";
 import { MANUAL_KINDS } from "@/domain/items";
-import { STATUSES } from "@/domain/board";
 import { COLUMNS, matchesQuick, parseColumns, parseQuick, QUICK_FILTERS, quickCounts } from "@/domain/itemsView";
 import { isEarlyWarning, rewardsOn } from "@/domain/rewards";
 import type { MessageKey } from "@/lib/messages";
 import { MoreLink } from "@/app/app/MoreLink";
 import { getLocale, getT } from "@/lib/locale";
 import { intlLocale } from "@/lib/messages";
-import { bulkTasks } from "./actions";
 import { OfflineTasks } from "./OfflineTasks";
 import { ItemsTable } from "./ItemsTable";
 import { InspectorHost } from "./InspectorHost";
 import { RowOptions } from "./RowOptions";
 import { EmptyState } from "./Notice";
-import { CreateOption, GroupHead, ItemsHead, listParam, matchesItem, queryPairs } from "./ItemsHead";
+import { CreateOption, ItemsHead, listParam, matchesItem, queryPairs } from "./ItemsHead";
 
 export default async function ItemsPage({ searchParams }: { searchParams: Promise<{ project?: string; after?: string; kind?: string | string[]; quick?: string; col?: string | string[]; task?: string; detail?: string; create?: string; from?: string; saved?: string; title?: string; details?: string; edit?: string; q?: string; status?: string | string[]; owner?: string; phase?: string }> }) {
   const t = await getT();
@@ -56,58 +54,50 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
   const showTasks = !kinds.length || kinds.includes("task");
   return (
     <main id="main" className="page items-page">
-      <ItemsHead t={t} action="/app/items" keep={[["project", project.id], ...(quick !== "all" ? [["quick", quick] as [string, string]] : []), ...cols]} query={query} owners={owners} phases={phaseNames} pending={suggestions.length} reviewHref={`/app/notifications?project=${project.id}`}
-        create={MANUAL_KINDS.map((k) => (
-          <CreateOption key={k} kind={k} t={t} href={`${href(quick)}&create=${k}`} />
-        ))} />
+      <h1 className="sr-only">{t("items.heading")}</h1>
       <InspectorHost locale={await getLocale()} items={loaded} plan={plan} projectId={project.id} projectName={project.name} canManage={canManage} userId={user?.id ?? null} sources={sources} suggestions={suggestions} fromSource={create && from && sources[from] ? { ...sources[from], id: from } : null} today={today} hoursHref={`/app/timesheet?project=${project.id}`} reviewHref={`/app/notifications?project=${project.id}`} streamHref="/app/stream" />
-      <div className="items-bar">
-        <span className="grow" />
-        <details className="items-cols">
-          <summary className="chip">{t("items.cols")} ▾</summary>
-          <form method="get" action="/app/items">
-            <input type="hidden" name="project" value={project.id} />
-            {kinds.map((k) => <input key={k} type="hidden" name="kind" value={k} />)}
-            {quick !== "all" && <input type="hidden" name="quick" value={quick} />}
-            <input type="hidden" name="col" value="-" />
-            {COLUMNS.map((c) => <label key={c}><input type="checkbox" name="col" value={c} defaultChecked={columns.includes(c)} /> {t(`items.col.${c}` as MessageKey)}</label>)}
-            <button type="submit" className="btn btn-secondary">{t("items.cols.apply")}</button>
-          </form>
-        </details>
-        <a className="btn" href={`/app/import?project=${project.id}`}>{t("import.title")}</a>
-      </div>
       <div className="items-tools">
+        {/* The same tasks as a list here, as cards on the Board, as bars on the Plan. */}
+        <nav className="items-views" aria-label={t("items.views")}>
+          <a href={`/app/items?project=${project.id}`} aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" /></svg>{t("items.view.list")}</a>
+          <a href={`/app/board?project=${project.id}`}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3" /><path d="M9.5 4v16M15 4v16" /></svg>{t("board.title")}</a>
+          <a href={`/app/gantt?project=${project.id}`}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M4 6h9M8 12h12M6 18h8" /></svg>{t("app.plan")}</a>
+        </nav>
         <nav className="fpills items-quick" aria-label={t("items.quick.label")}>
           {QUICK_FILTERS.map((q) => (
             <a key={q} className="fpill" href={href(q)} aria-current={q === quick ? "page" : undefined}>{t(`items.quick.${q}` as MessageKey)} <span className="items-count">{counts[q]}</span></a>
           ))}
         </nav>
+          <ItemsHead bare switcher={<>
+            <details className="items-cols">
+              <summary className="items-ghost">{t("items.cols")}</summary>
+              <form method="get" action="/app/items">
+                <input type="hidden" name="project" value={project.id} />
+                {kinds.map((k) => <input key={k} type="hidden" name="kind" value={k} />)}
+                {quick !== "all" && <input type="hidden" name="quick" value={quick} />}
+                <input type="hidden" name="col" value="-" />
+                {COLUMNS.map((c) => <label key={c}><input type="checkbox" name="col" value={c} defaultChecked={columns.includes(c)} /> {t(`items.col.${c}` as MessageKey)}</label>)}
+                <button type="submit" className="btn btn-secondary">{t("items.cols.apply")}</button>
+              </form>
+            </details>
+            <a className="items-ghost" href={`/app/import?project=${project.id}`}>{t("import.title")}</a>
+            </>}
+            t={t} action="/app/items" keep={[["project", project.id], ...(quick !== "all" ? [["quick", quick] as [string, string]] : []), ...cols]} query={query} owners={owners} phases={phaseNames} pending={suggestions.length} reviewHref={`/app/notifications?project=${project.id}`}
+            create={MANUAL_KINDS.map((k) => (
+              <CreateOption key={k} kind={k} t={t} href={`${href(quick)}&create=${k}`} />
+            ))} />
       </div>
-      {showTasks && items.some((i) => i.kind === "task") && (
-        <form id="bulk" action={bulkTasks} aria-label={t("bulk.title")} className="surface bulk-bar">
-          <p className="intro">{t("bulk.hint")}</p>
-          <label>{t("board.statusLabel")}{" "}
-            <select name="status">{STATUSES.map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}</select>
-          </label>
-          <button type="submit" name="op" value="status" className="btn btn-secondary">{t("bulk.setStatus")}</button>
-          <label>{t("items.owner")}{" "}
-            <select name="ownerId">
-              <option value="">{t("items.none")}</option>
-              {members.map((m) => <option key={m.userId} value={m.userId}>{m.name || m.email}</option>)}
-            </select>
-          </label>
-          <button type="submit" name="op" value="owner" className="btn btn-secondary">{t("bulk.setOwner")}</button>
-          <label>{t("board.due")} <input type="date" name="dueDate" className="field" /></label>
-          <button type="submit" name="op" value="due" className="btn btn-secondary">{t("bulk.setDue")}</button>
-        </form>
+      {suggestions.length > 0 && (
+        <div className="items-pending" role="status">
+          <p className="items-pending-title">{t("board.pending").replace("{n}", String(suggestions.length))}</p>
+          <p>{t("items.pendingHelp")} <a href={`/app/notifications?project=${project.id}`}>{t("overview.review").replace("{n}", String(suggestions.length))}</a></p>
+        </div>
       )}
-      {showTasks && <GroupHead title={t("items.group.task")} rows={visibleTasks} label={(s) => t(`status.${s}` as MessageKey)} />}
-      {showTasks && ((quick !== "all" || q || query.status.length || owner || phase) && !visibleTasks.length ? <EmptyState title={t("items.noMatchTitle")} body={t("items.noMatchHelp")}><a className="btn btn-secondary" href={`/app/items?project=${project.id}`}>{t("items.filter.clear")}</a></EmptyState> : <ItemsTable kind="task" t={t} menu={menu} sheetHref={(id) => `${href(quick)}&detail=${id}`} columns={columns} owners={owners} phases={phaseNames} project={project.name} locale={intlLocale[await getLocale()]} selected={selectedId} rewards={rewards} rows={visibleTasks.map((item) => ({ item }))} />)}
-      {MANUAL_KINDS.filter((k) => !kinds.length || kinds.includes(k)).filter((k) => k !== "task" && quick === "all").map((kind) => (
+      {showTasks && ((quick !== "all" || q || query.status.length || owner || phase) && !visibleTasks.length ? <EmptyState title={t("items.noMatchTitle")} body={t("items.noMatchHelp")}><a className="btn btn-secondary" href={`/app/items?project=${project.id}`}>{t("items.filter.clear")}</a></EmptyState> : <ItemsTable kind="task" addHref={`${href(quick)}&create=task`} t={t} menu={menu} sheetHref={(id) => `${href(quick)}&detail=${id}`} columns={columns} owners={owners} phases={phaseNames} project={project.name} locale={intlLocale[await getLocale()]} selected={selectedId} rewards={rewards} rows={visibleTasks.map((item) => ({ item }))} />)}
+      {MANUAL_KINDS.filter((k) => !kinds.length || kinds.includes(k)).filter((k) => k !== "task" && quick === "all" && items.some((i) => i.kind === k && shown(i))).map((kind) => (
         <section key={kind}>
-          <GroupHead title={t(`items.group.${kind}` as MessageKey)} rows={items.filter((i) => i.kind === kind && shown(i))} label={(s) => t(`risk.${s}` as MessageKey)} />
           {kind === "risk" && early > 0 && <p className="badge">{t("rewards.earlyCount").replace("{n}", String(early))}</p>}
-          <ItemsTable kind={kind} t={t} menu={menu} selected={selectedId} sheetHref={(id) => `${href(quick)}&detail=${id}`} rewards={rewards} columns={columns} owners={owners} rows={items.filter((i) => i.kind === kind && shown(i)).map((item) => ({ item, edit: <a className="btn items-edit" href={`${href(quick)}&edit=${item.id}`}>{t(`items.edit.${kind}` as MessageKey)}</a> }))} />
+          <ItemsTable kind={kind} addHref={`${href(quick)}&create=${kind}`} t={t} menu={menu} selected={selectedId} sheetHref={(id) => `${href(quick)}&detail=${id}`} rewards={rewards} columns={columns} owners={owners} project={project.name} rows={items.filter((i) => i.kind === kind && shown(i)).map((item) => ({ item }))} />
         </section>
       ))}
       <OfflineTasks project={project.name} tasks={items.filter((i) => i.kind === "task").map((i) => ({ id: i.id, title: i.title, status: i.status }))} />

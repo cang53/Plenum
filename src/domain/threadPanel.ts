@@ -11,7 +11,7 @@ export function panelMessages(rows: ThreadRow[], rootId: string, time: (iso: str
   const make = (r: ThreadRow): PanelMessage => {
     const to = r.replyTo && r.replyTo !== rootId ? byId.get(r.replyTo) : undefined;
     return {
-      id: r.id, who: name(r), initial: initial(r), time: time(r.receivedAt),
+      id: r.id, who: name(r), initial: initial(r), email: r.fromAddress, time: time(r.receivedAt),
       lines: r.bodyText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean),
       ...(to ? { quote: { who: name(to), initial: initial(to), text: to.bodyText.replace(/\s+/g, " ").trim().slice(0, 80) } } : {}),
     };

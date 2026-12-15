@@ -37,12 +37,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ? await supabase.from("chatrooms").select("id, project_id, name, emoji, is_general").in("project_id", ids).order("is_general", { ascending: false }).order("created_at")
     : { data: [], error: null };
   const { data: threadRows } = !roomError && ids.length
-    ? await supabase.from("threads").select("id, chatroom_id, title").in("project_id", ids).order("created_at", { ascending: false }).limit(200)
+    ? await supabase.from("threads").select("id, chatroom_id, title, done_at").in("project_id", ids).order("created_at", { ascending: false }).limit(200)
     : { data: [] };
   const rooms: Record<string, Room[]> = {};
   if (!roomError) {
     for (const id of ids) rooms[id] = [];
-    for (const r of roomRows ?? []) rooms[r.project_id]?.push({ id: r.id, name: r.name, emoji: r.emoji, general: r.is_general, threads: (threadRows ?? []).filter((x) => x.chatroom_id === r.id).slice(0, 5).map((x) => ({ id: x.id, title: x.title })) });
+    for (const r of roomRows ?? []) rooms[r.project_id]?.push({ id: r.id, name: r.name, emoji: r.emoji, general: r.is_general, threads: [false, true].flatMap((done) => (threadRows ?? []).filter((x) => x.chatroom_id === r.id && !!x.done_at === done).slice(0, 5).map((x) => ({ id: x.id, title: x.title, done }))) });
   }
   const { data: wsRow } = ws ? await supabase.from("workspaces").select("name").eq("id", ws.workspace_id).single() : { data: null };
   return (
@@ -64,11 +64,25 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         streamNew: t("shell.streamNew"),
         railExpand: t("shell.railExpand"),
         railCollapse: t("shell.railCollapse"),
+        collapse: t("shell.collapse"),
+        expand: t("shell.expand"),
+        demo: t("shell.demo"),
         home: t("shell.home"),
         chatrooms: t("shell.chatrooms"),
         search: t("shell.search"),
         myChatroom: t("shell.myChatroom"),
+        project: t("shell.group.project"),
+        switchProject: t("shell.switchProject"),
         addChatroom: t("shell.addChatroom"),
+        showThreads: t("shell.showThreads"),
+        hideThreads: t("shell.hideThreads"),
+        doneThreads: t("shell.doneThreads"),
+        markDone: t("shell.markDone"),
+        reopen: t("shell.reopen"),
+        threadDone: t("thread.markDone"),
+        threadReopen: t("thread.reopen"),
+        libLessons: t("library.lessons"),
+        libStream: t("library.stream"),
         chatroomName: t("shell.chatroomName"),
         back: t("shell.back"),
         forward: t("shell.forward"),

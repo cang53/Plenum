@@ -25,6 +25,8 @@ type Props = {
   reviewHref: string;
   create: ReactNode;
   switcher?: ReactNode;
+  // Only the actions: the Items page has no title, search or filter chips.
+  bare?: boolean;
 };
 
 // Text match plus the four chips, the same for the real Items page and the demo.
@@ -36,7 +38,7 @@ export function matchesItem(i: { kind: string; title: string; details?: string; 
 }
 
 // Page heading with the Create menu, then search and filter chips, then the pending-suggestion notice.
-export function ItemsHead({ t, action, keep, query, owners, phases, pending, reviewHref, create, switcher }: Props) {
+export function ItemsHead({ t, action, keep, query, owners, phases, pending, reviewHref, create, switcher, bare }: Props) {
   // Each chip opens a card: checkboxes for Kind and Status, one choice for Owner and Phase (Owner with search), then Clear and Apply.
   const chip = (name: "kind" | "status" | "owner" | "phase", label: MessageKey, options: [string, string][]) => {
     const picked = [query[name]].flat().filter(Boolean);
@@ -61,6 +63,22 @@ export function ItemsHead({ t, action, keep, query, owners, phases, pending, rev
       </details>
     );
   };
+  const actions = (
+    <div className="head-actions">
+      {switcher}
+      <Pop label={t("items.createMenu")} role="menu" align="end" className="add-menu" panelClass="mn-wide" trigger={<><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg><span>{t("gantt.add")}</span></>}>
+        <p className="mn-help">{t("items.createHelp")}</p>
+        {create}
+      </Pop>
+    </div>
+  );
+  const notice = pending > 0 && (
+    <div className="items-pending" role="status">
+      <p className="items-pending-title">{t("board.pending").replace("{n}", String(pending))}</p>
+      <p>{t("items.pendingHelp")} <a href={reviewHref}>{t("overview.review").replace("{n}", String(pending))}</a></p>
+    </div>
+  );
+  if (bare) return actions;
   return (
     <>
       <div className="items-head">
@@ -68,13 +86,7 @@ export function ItemsHead({ t, action, keep, query, owners, phases, pending, rev
           <h1 className="h1">{t("items.heading")}</h1>
           <p className="subline">{t("items.headingHelp")}</p>
         </div>
-        <div className="head-actions">
-          {switcher}
-          <Pop label={t("items.createMenu")} role="menu" align="end" className="add-menu" panelClass="mn-wide" trigger={<><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg><span>{t("gantt.add")}</span></>}>
-            <p className="mn-help">{t("items.createHelp")}</p>
-            {create}
-          </Pop>
-        </div>
+        {actions}
       </div>
       <form className="items-search" method="get" action={action} role="search">
         {keep.map(([k, v]) => <input key={`${k}=${v}`} type="hidden" name={k} value={v} />)}
@@ -84,12 +96,7 @@ export function ItemsHead({ t, action, keep, query, owners, phases, pending, rev
         {chip("owner", "items.chip.owner", Object.entries(owners))}
         {chip("phase", "items.chip.phase", Object.entries(phases))}
         </form>
-      {pending > 0 && (
-        <div className="items-pending" role="status">
-          <p className="items-pending-title">{t("board.pending").replace("{n}", String(pending))}</p>
-          <p>{t("items.pendingHelp")} <a href={reviewHref}>{t("overview.review").replace("{n}", String(pending))}</a></p>
-        </div>
-      )}
+      {notice}
     </>
   );
 }

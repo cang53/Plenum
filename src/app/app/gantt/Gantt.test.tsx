@@ -4,7 +4,7 @@ import { t } from "@/lib/messages";
 import { demoGantt } from "@/data/demo";
 import { Gantt } from "./Gantt";
 
-const labels = { chart: "Gantt chart", today: "Today", critical: "On the critical path", conflict: "Starts early", print: "Print", saveError: "Error", bar: t("gantt.bar"), empty: "No dated tasks", saveBaseline: "Save baseline", baselineName: "Baseline name", baselineSaved: "Saved", baselineNone: "No baseline yet", baselineLate: "{n} tasks late", slip: "{days} days against the baseline", milestone: "Milestone", task: "Task", start: "Start", end: "End", zoom: "Zoom", week: "Week", month: "Month", quarter: "Quarter", collapse: "Collapse phase", expand: "Expand phase", noPhase: "No phase", slipShort: "+{days} d", baselineActive: "Baseline: {name}.", baselineLegend: "Baseline dates", criticalToggle: "Critical path" };
+const labels = { chart: "Gantt chart", today: "Today", critical: "On the critical path", conflict: "Starts early", print: "Print", saveError: "Error", bar: t("gantt.bar"), empty: "No dated tasks", saveBaseline: "Save baseline", baselineName: "Baseline name", baselineSaved: "Saved", baselineNone: "No baseline yet", baselineLate: "{n} tasks late", slip: "{days} days against the baseline", milestone: "Milestone", task: "Task", start: "Start", end: "End", zoom: "Zoom", day: "Day", week: "Week", month: "Month", quarter: "Quarter", collapse: "Collapse phase", expand: "Expand phase", noPhase: "No phase", slipShort: "+{days} d", baselineActive: "Baseline: {name}.", baselineLegend: "Baseline dates", criticalToggle: "Critical path" };
 const task = (id: string, startDate: string, dueDate: string) => ({ id, title: id, startDate, dueDate, phase: null });
 const save = async () => {};
 
@@ -19,11 +19,11 @@ describe("Gantt", () => {
     expect(html).toContain(labels.chart);
     expect(html).toContain(`${named}. ${labels.critical}`);
     expect(html.match(/class="gantt-bar"/g)).toHaveLength(2);
-    expect(html).toContain("Print");
+    expect(html).toContain('aria-label="Full screen"'); // print and the critical path sit in the More menu
   });
-  it("has an off critical path toggle and draws no arrows until a task is selected", () => {
+  it("starts with the critical path and all dependencies off, so no arrows until a task is selected", () => {
     const html = renderToStaticMarkup(<Gantt tasks={[task("a", "2026-11-01", "2026-11-03"), task("b", "2026-11-04", "2026-11-06")]} dependencies={[{ predecessorId: "a", successorId: "b" }]} onSave={save} labels={labels} />);
-    expect(html).toContain('aria-pressed="false">Critical path');
+    expect(html).toMatch(/aria-pressed="false"><svg[^]*?<\/svg>Dependencies/);
     expect(html).toContain('data-critical-path="false"');
     expect(html).not.toMatch(/<path d="M[\d.]+ [\d.]+ H/);
   });
@@ -40,7 +40,7 @@ describe("Gantt", () => {
     const html = renderToStaticMarkup(<Gantt tasks={[{ ...task("a", "2026-11-01", "2026-11-03"), phase: "Build" }, { ...task("b", "2026-11-04", "2026-11-06"), phase: "Build" }]} dependencies={[]} onSave={save} labels={labels} />);
     expect(html).toContain('data-summary="true"');
     expect(html).toContain("Collapse phase: Build");
-    expect(html).toContain('aria-pressed="true">Week');
+    expect(html).toContain('aria-label="Zoom"><span>Week</span>');
     expect(html.match(/class="gantt-summary"/g)).toHaveLength(1);
   });
   it("shows slip against a baseline", () => {
@@ -54,8 +54,8 @@ describe("Gantt", () => {
   });
   it("shows owner, number, status and priority in the task column and a symbol on each bar", () => {
     const html = renderToStaticMarkup(<Gantt tasks={[{ ...task("a", "2026-11-01", "2026-11-03"), ownerName: "Aylin Kaya", number: 7, status: "in_progress", priority: "high" }]} dependencies={[]} onSave={save} labels={labels} prefix="P" />);
-    expect(html).toContain("Aylin Kaya · P-7");
-    expect(html).toContain("In progress · High");
+    expect(html).toContain('Aylin Kaya<span class="gantt-task-id">P-7</span>');
+    expect(html).toContain('data-status="in_progress">In progress</span><span class="gantt-priority">High</span>');
     expect(html).toContain('data-status="in_progress"');
     expect(html).toContain("◐");
   });

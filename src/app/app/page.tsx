@@ -5,10 +5,9 @@ import { latestHealthUpdate, listBoardTasks, listMilestones, listPendingSuggesti
 import { currentProject, listInvitations, listMembers, listProjects } from "@/data/projects";
 import { needsInviteStep, ONBOARDED_COOKIE } from "@/domain/onboarding";
 import { summarize } from "@/domain/overview";
-import { celebratedMilestones, challengeMet, goalPercent, knowledgeCount, projectRewardsOn, streakWeeks } from "@/domain/rewards";
+import { celebratedMilestones, knowledgeCount, projectRewardsOn } from "@/domain/rewards";
 import { getLocale, getT } from "@/lib/locale";
 import { intlLocale } from "@/lib/messages";
-import { postHealthUpdate, setTeamGoal } from "./actions";
 import { OverviewView, type OverviewData } from "./OverviewView";
 import { byPhase } from "@/domain/overview";
 import { initials } from "@/domain/board";
@@ -16,7 +15,6 @@ import { crewByRole } from "@/domain/crew";
 import { calendarCells, monthOf, shiftMonth } from "@/domain/calendar";
 import type { MessageKey } from "@/lib/messages";
 
-const HEALTH = ["on_track", "at_risk", "off_track"] as const;
 const HEALTH_TONE = { on_track: "ok", at_risk: "warn", off_track: "bad" } as const;
 
 // Project overview: one card per project, what needs attention, and the way into AI review. Aggregate only.
@@ -51,7 +49,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
   const long = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" });
   const pending = await listPendingSuggestions(supabase, current.id);
   const firstSuggestion = pending[0];
-  const [{ tasks: streakTasks, sites }, { data: switches }] = await Promise.all([
+  const [{ sites }, { data: switches }] = await Promise.all([
     listStreakTasks(supabase, current.id),
     supabase.from("reward_switches").select("site"),
   ]);
@@ -62,15 +60,6 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
     ? await supabase.from("decisions").select("details, source_message_id").eq("project_id", current.id)
     : { data: null };
   const knowledge = decisions ? knowledgeCount(decisions.map((d) => ({ details: d.details, sourceMessageId: d.source_message_id }))) : 0;
-  const [{ data: goalRows }, { data: canManage }] = rewardsShown
-    ? await Promise.all([
-        supabase.rpc("team_goal_progress", { p: current.id, p_day: today }),
-        supabase.rpc("can_manage_project", { p: current.id }),
-      ])
-    : [{ data: null }, { data: false }];
-  const { data: history } = rewardsShown ? await supabase.rpc("team_goal_history", { p: current.id }) : { data: null };
-  const goal = (goalRows as { weeks_done: number; weeks_total: number }[] | null)?.[0];
-  const streak = projectRewardsOn((switches ?? []).map((r) => r.site), sites) ? (streakTasks.length ? streakWeeks(streakTasks, today) : 0) : null;
   const weekEnd = new Date(Date.parse(today) + 6 * 864e5).toISOString().slice(0, 10);
   const meta = (x: { ownerName: string | null; dueDate: string | null }) => [x.ownerName, x.dueDate && fmt(x.dueDate)].filter(Boolean).join(" · ");
   const href = (path: string) => `${path}?project=${current.id}`;
@@ -139,23 +128,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
   return (
     <main id="main" className="page overview">
       <div className="ov-extra">
-        <OverviewView t={t} data={data} write={role && (
-          <details className="ov-write">
-            <summary>{t("overview.update.write")}</summary>
-            <form action={postHealthUpdate}>
-              <input type="hidden" name="projectId" value={current.id} />
-              <label><span className="field-label">{t("overview.update.health")}</span>
-                <select className="field" name="health" defaultValue={update?.health ?? "on_track"}>
-                  {HEALTH.map((h) => <option key={h} value={h}>{t(`overview.health.${h}`)}</option>)}
-                </select>
-              </label>
-              <label><span className="field-label">{t("overview.update.note")}</span>
-                <textarea className="field" name="note" required maxLength={1000} rows={3} />
-              </label>
-              <button className="btn btn-primary" type="submit">{t("overview.update.post")}</button>
-            </form>
-          </details>
-        )} />
+        <OverviewView t={t} data={data} />
         {cheers.length > 0 && (
           <section className="surface overview-panel" aria-labelledby="cheer">
             <h2 id="cheer"><span aria-hidden="true">🎉</span> {t("cheer.title")}</h2>
@@ -163,54 +136,11 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
             <p className="meta">{t("cheer.note")}</p>
           </section>
         )}
-        {streak !== null && (
-          <section className="surface overview-panel" aria-labelledby="streak">
-            <h2 id="streak"><span aria-hidden="true">🔥</span> {t("streak.title")}</h2>
-            <p><strong>{streak}</strong> {t("streak.weeks")}</p>
-            <p className="meta">{t("streak.note")}</p>
-          </section>
-        )}
         {rewardsShown && knowledge > 0 && (
           <section className="surface overview-panel" aria-labelledby="knowledge">
             <h2 id="knowledge"><span aria-hidden="true">📚</span> {t("knowledge.title")}</h2>
             <p><strong>{knowledge}</strong> {t("knowledge.count")}</p>
             <p className="meta">{t("knowledge.note")}</p>
-          </section>
-        )}
-        {rewardsShown && (goal || canManage) && (
-          <section className="surface overview-panel" aria-labelledby="goal">
-            <h2 id="goal"><span aria-hidden="true">🎯</span> {t("goal.title")}</h2>
-            {goal ? (
-              <>
-                <p>{t("goal.text")}</p>
-                <progress value={goalPercent(goal.weeks_done, goal.weeks_total)} max={100} aria-label={t("goal.title")} />
-                <p className="meta">{t("goal.progress").replace("{done}", String(goal.weeks_done)).replace("{total}", String(goal.weeks_total))}</p>
-              </>
-            ) : (
-              <p className="meta">{t("goal.none")}</p>
-            )}
-            <p className="meta">{t("goal.note")}</p>
-            {canManage && (
-              <form action={setTeamGoal}>
-                <input type="hidden" name="projectId" value={current.id} />
-                <input type="hidden" name="on" value={goal ? "0" : "1"} />
-                <button className="btn btn-secondary" type="submit">{goal ? t("goal.clear") : t("goal.set")}</button>
-              </form>
-            )}
-          </section>
-        )}
-        {rewardsShown && history && history.length > 0 && (
-          <section className="surface overview-panel" aria-labelledby="history">
-            <h2 id="history">{t("history.title")}</h2>
-            <ul>
-              {(history as { month: string; weeks_done: number; weeks_total: number }[]).map((h) => (
-                <li key={h.month}>
-                  {h.month.slice(0, 7)}: {t("goal.progress").replace("{done}", String(h.weeks_done)).replace("{total}", String(h.weeks_total))}
-                  {challengeMet(h.weeks_done, h.weeks_total) && <span className="badge badge-success"> {t("history.met")}</span>}
-                </li>
-              ))}
-            </ul>
-            <p className="meta">{t("goal.note")}</p>
           </section>
         )}
       </div>

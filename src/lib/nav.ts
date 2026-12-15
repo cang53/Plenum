@@ -12,12 +12,13 @@ export function navItems(role: string | undefined, isAdmin: boolean): NavItem[] 
     { path: "/app/gantt", label: "app.plan", group: "rail" },
     { path: "/app/board", label: "app.board", group: "rail" },
     { path: "/app/items", label: "app.items", group: "rail" },
+    { path: "/app/timelines", label: "app.builder", group: "rail" },
+    { path: "/app/agent", label: "app.agent", group: "rail" },
     { path: "/app/risks", label: "app.risks", group: "rail" },
     { path: "/app/library", label: "app.library", group: "rail" },
     { path: "/app/reports", label: "app.reports", group: "rail" },
     { path: "/app/members", label: "app.team", group: "rail" },
     { path: "/app/settings", label: "app.settings", group: "top" },
-    { path: "/app/timelines", label: "app.timeline", group: "more" },
     { path: "/app/charter", label: "app.charter", group: "settings" },
   ];
   if (isAdmin) items.push({ path: "/app/roles", label: "app.roles", group: "settings" });

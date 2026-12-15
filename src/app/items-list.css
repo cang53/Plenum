@@ -1,0 +1,160 @@
+/* Items in the Line 4 retrofit style (Overview, Plan, Board, My Chatroom): white page, 34px heading with quiet buttons
+   and the blue Add, search and filter pills, underlined quick tabs, then each kind as a section with a quiet table:
+   12px muted headings, 64px rows on hairlines, status as a dot and a coloured word. The task panel is styled elsewhere. */
+.shell-main:has(.items-page) { background: var(--nav-bg); }
+.shell-body:has(> .items-page) { padding: 40px 48px 32px; }
+.items-page.page { gap: 0; color: var(--nav-ink); letter-spacing: 0; }
+
+/* Heading */
+.items-page .items-head { align-items: flex-start; gap: 10px; min-height: 71px; }
+.items-page .items-head > div:first-child { gap: 12px; }
+.items-page .items-head h1 { margin: 0; font-size: 34px; line-height: 41px; font-weight: var(--weight-semibold); letter-spacing: 0; color: var(--nav-ink); }
+.items-page .items-head .subline { color: var(--ov-muted); font-size: 15px; line-height: 18px; letter-spacing: 0; }
+.items-page .items-head .head-actions { display: flex; align-items: center; gap: 10px; }
+.items-ghost { display: inline-flex; align-items: center; box-sizing: border-box; height: 42px; padding: 0 16px; border: 1px solid var(--nav-line); border-radius: 8px; background: var(--nav-field); color: var(--nav-btn-ink); font-size: 13px; line-height: 16px; font-weight: var(--weight-medium); text-decoration: none; white-space: nowrap; list-style: none; cursor: pointer; }
+.items-ghost::-webkit-details-marker { display: none; }
+.items-ghost:hover { border-color: var(--nav-sep); color: var(--nav-ink); text-decoration: none; }
+.items-page .items-cols { position: relative; }
+.items-page .items-cols form { position: absolute; inset-inline-end: 0; top: calc(100% + 8px); z-index: 10; display: grid; gap: 10px; min-width: 14rem; padding: 14px; border: 1px solid var(--nav-line); border-radius: 10px; background: var(--nav-bg); box-shadow: var(--elevation-dialog); font-size: 13px; }
+.items-page .items-head :is(.add-btn, .add-menu .mn-trigger) { height: 42px; min-height: 42px; padding: 0 20px 0 17px; border-radius: 8px; background: var(--nav-accent); color: var(--nav-on-accent); font-size: 14px; font-weight: var(--weight-semibold); }
+
+/* Search and filter pills */
+.items-page .items-search { gap: 10px; margin-top: 28px; }
+.items-page .items-search input[type="search"] { width: 320px; height: 36px; padding: 0 12px 0 36px; border: 1px solid var(--nav-line); border-radius: 8px; background: var(--nav-field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2368758c' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M20 20l-4.2-4.2'/%3E%3C/svg%3E") 11px center / 16px no-repeat; box-shadow: none; color: var(--nav-ink); font-size: 14px; }
+.items-page .items-search input[type="search"]::placeholder { color: var(--ov-muted); }
+.items-page .items-chip > summary { height: 36px; padding: 0 12px; border: 1px solid var(--nav-line); border-radius: 8px; background: var(--nav-field); color: var(--nav-btn-ink); font-size: 13px; font-weight: var(--weight-medium); }
+.items-page .items-chip > summary:hover, .items-page .items-chip[open] > summary { border-color: var(--nav-sep); color: var(--nav-ink); }
+.items-page .items-pending { margin-top: 20px; border: 0; border-radius: 9px; background: var(--nav-active-bg); }
+.items-page .items-pending .items-pending-title, .items-page .items-pending a { color: var(--nav-accent); }
+
+/* Quick tabs: underlined like My Chatroom, with a count pill. */
+.items-page .items-tools { margin-top: 24px; border-bottom: 1px solid var(--nav-line); }
+.items-page .items-quick { gap: 28px; }
+.items-page .items-quick .fpill { position: relative; gap: 10px; min-height: 0; height: 48px; padding: 0 4px 0 0; border: 0; border-radius: 0; background: none; color: var(--nav-btn-ink); font-size: 14px; line-height: 17px; font-weight: var(--weight-medium); }
+.items-page .items-quick .fpill:hover { color: var(--nav-ink); }
+.items-page .items-quick .items-count { display: grid; place-items: center; min-width: 23px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 6px; background: var(--ov-track); color: var(--ov-muted); font-size: 11px; line-height: 13px; font-weight: var(--weight-semibold); }
+.items-page .items-quick .fpill[aria-current="page"] { color: var(--nav-accent); font-weight: var(--weight-semibold); }
+.items-page .items-quick .fpill[aria-current="page"] .items-count { background: var(--nav-active-bg); color: var(--nav-accent); }
+.items-page .items-quick .fpill[aria-current="page"]::after { content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 3px; border-radius: 2px 2px 0 0; background: var(--nav-accent); }
+
+/* One section per kind: a 22px title with its count, the status mix beside it in muted text. */
+.items-page .items-group-head { gap: 14px; margin: 36px 0 0; padding: 0; color: var(--nav-ink); font-size: 22px; line-height: 27px; font-weight: var(--weight-semibold); }
+.items-page > .items-group-head { margin-block-end: 0; }
+.items-page .items-group-counts { color: var(--ov-muted); font-size: 13px; line-height: 16px; font-weight: var(--weight-normal); }
+.items-page section { margin-top: 0; }
+
+/* The table */
+.items-page .items-table { margin-top: 18px; }
+.items-page .items-table thead th { height: auto; padding: 0 16px 11px 0; border-block-end: 1px solid var(--ov-line); background: none; color: var(--ov-muted); font-size: 12px; line-height: 15px; font-weight: var(--weight-medium); letter-spacing: 0; text-transform: none; }
+.items-page .items-table td { height: 64px; padding: 0 16px 0 0; border-block-start: 0; border-block-end: 1px solid var(--ov-line); color: var(--nav-ink); font-size: 14px; line-height: 17px; font-weight: var(--weight-medium); }
+.items-page .items-table tbody tr + tr td { border-block-start: 0; }
+.items-page .items-table tbody tr:hover td { background: var(--nav-field); }
+.items-page .items-table td.ident { padding-inline-start: 14px; white-space: normal; }
+.items-page .items-table thead th:first-child { padding-inline-start: 14px; }
+.items-page .items-table td b a { color: var(--nav-ink); font-size: 15px; line-height: 18px; font-weight: var(--weight-semibold); }
+.items-page .items-table td.ident .meta { display: block; overflow: hidden; max-width: 36rem; margin-top: 4px; color: var(--ov-muted); font-size: 13px; line-height: 16px; font-weight: var(--weight-normal); text-overflow: ellipsis; white-space: nowrap; }
+.items-page .items-table tr.sel td, .items-page .items-table tr.sel td:first-child, .items-page .items-table tr.sel td:last-child { background: var(--nav-active-bg); box-shadow: none; }
+.items-page .items-table tr.sel td.ident { box-shadow: inset 3px 0 0 var(--nav-accent); }
+.items-page .items-table tr.sel td b a { color: var(--nav-accent); }
+
+/* Status: a 6px dot and the word in the status colour, like the phase table on the Overview. */
+.items-page .items-table td.state { display: table-cell; font-size: 13px; color: var(--ov-muted); }
+.items-page .state-dot { display: inline-block; width: 6px; height: 6px; margin-inline-end: 9px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
+.items-page .state-in_progress { color: var(--nav-accent) !important; }
+.items-page .state-blocked { color: var(--nav-badge-ink) !important; }
+.items-page :is(.state-done, .state-closed) { color: var(--ov-ok) !important; }
+.items-page .state-recorded { color: var(--ov-phase-3) !important; }
+.items-page .pri { color: var(--ov-muted); font-weight: var(--weight-normal); }
+.items-page :is(.pri-high, .pri-urgent) { color: var(--ov-warn); font-weight: var(--weight-medium); }
+.items-page .due-late { display: inline-flex; flex-direction: column; gap: 3px; color: var(--nav-badge-ink); }
+.items-page .due-late small { font-size: 11px; line-height: 13px; font-weight: var(--weight-normal); }
+.items-page .due-done { color: var(--ov-muted); }
+.items-page .items-table td.row-menu { width: 40px; padding-inline-end: 8px; text-align: end; }
+.items-page .items-table td.row-menu :is(button, summary, a) { border: 0; background: none; color: var(--nav-icon); }
+.items-page .items-table td.row-menu :is(button, summary, a):hover { background: var(--nav-field); color: var(--nav-ink); }
+.items-page .empty-state { margin-top: 18px; padding: 24px; border: 1px dashed var(--nav-line); border-radius: 10px; background: none; color: var(--ov-muted); }
+.items-page .empty-state .notice-title { color: var(--nav-ink); }
+@media (max-width: 47.5rem) { .shell-body:has(> .items-page) { padding: 24px 16px; } .items-page .items-search input[type="search"] { width: 100%; } .items-page .items-head { flex-wrap: wrap; } }
+/* Owner as initials and name; group with its Overview colour dot. */
+.items-page .who { display: inline-flex; align-items: center; gap: 9px; }
+.items-page .who-av { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--nav-active-bg); color: var(--nav-accent); font-size: 10px; font-weight: var(--weight-semibold); }
+.items-page .grp::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-end: 10px; border-radius: 50%; background: var(--nav-accent); vertical-align: 1px; }
+.items-page .grp-1::before { background: var(--ov-phase-2); }
+.items-page .grp-2::before { background: var(--ov-phase-3); }
+.items-page .none { color: var(--ov-faint); }
+
+/* Task-list layout: views (List, Board, Plan) as underlined tabs, quick filters as small chips on the right,
+   then one band per status with its dot, name, count, fold arrow and an add button, compact rows under it. */
+.items-page .items-tools { display: flex; align-items: center; gap: 16px; }
+.items-views { display: flex; align-self: stretch; gap: 24px; margin-inline-end: auto; }
+.items-views a { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 48px; color: var(--nav-btn-ink); font-size: 14px; font-weight: var(--weight-medium); text-decoration: none; }
+.items-views a svg { color: var(--nav-icon); }
+.items-views a:hover { color: var(--nav-ink); }
+.items-views a[aria-current] { color: var(--nav-ink); font-weight: var(--weight-semibold); }
+.items-views a[aria-current] svg { color: var(--nav-accent); }
+.items-views a[aria-current]::after { content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--nav-ink); }
+.items-page .items-quick { gap: 6px; }
+.items-page .items-quick .fpill { height: 30px; padding: 0 6px 0 10px; border: 1px solid var(--nav-line); border-radius: 7px; background: var(--nav-field); font-size: 12px; gap: 8px; }
+.items-page .items-quick .fpill[aria-current="page"] { border-color: var(--nav-accent); background: var(--nav-active-bg); }
+.items-page .items-quick .fpill[aria-current="page"]::after { display: none; }
+.items-page .items-quick .items-count { min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px; font-size: 10px; background: var(--nav-bg); }
+
+.items-bands { display: grid; gap: 14px; }
+.items-band { --st: var(--ov-todo); }
+.items-band[data-status="in_progress"] { --st: var(--nav-accent); }
+.items-band[data-status="blocked"] { --st: var(--ov-blocked); }
+.items-band[data-status="done"] { --st: var(--ov-ok); }
+.items-band > summary { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 10px 0 14px; border-radius: 8px; background: color-mix(in srgb, var(--st) 10%, var(--nav-bg)); color: var(--nav-ink); font-size: 13px; font-weight: var(--weight-semibold); list-style: none; cursor: pointer; }
+.items-band > summary::-webkit-details-marker { display: none; }
+.band-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--st); }
+.band-count { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 5px; background: var(--nav-bg); color: var(--ov-muted); font-size: 11px; }
+.band-chev { margin-inline-start: auto; color: var(--nav-icon); transition: transform .18s ease; }
+.items-band:not([open]) .band-chev { transform: rotate(-90deg); }
+@media (prefers-reduced-motion: reduce) { .band-chev { transition: none; } }
+.band-add { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--nav-icon); }
+.band-add:hover { background: var(--nav-bg); color: var(--nav-ink); }
+.items-page .items-bands table { margin-top: 4px; }
+.items-page .items-bands td { height: 46px; }
+.items-page .items-bands thead th { padding-top: 10px; }
+.items-page .items-bands td.ident { white-space: nowrap; }
+.items-page .items-bands td.ident > * { vertical-align: middle; }
+.item-code { display: inline-block; min-width: 3.25rem; margin-inline-end: 12px; color: var(--ov-muted); font-size: 12px; font-weight: var(--weight-normal); font-variant-numeric: tabular-nums; }
+.items-page .items-bands td.ident .meta { display: inline-block; max-width: 22rem; margin: 0 0 0 12px; font-size: 12px; }
+/* Priority as a small tinted tag. */
+.items-page .items-bands .pri { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--ov-track); color: var(--ov-muted); font-size: 11px; font-weight: var(--weight-medium); }
+.items-page .items-bands :is(.pri-high, .pri-urgent) { background: var(--nav-badge-bg); color: var(--nav-badge-ink); }
+.items-page .items-bands .pri-low { background: color-mix(in srgb, var(--ov-ok) 12%, var(--nav-bg)); color: var(--ov-ok); }
+/* Due date with a calendar mark; empty dates offer "Add date". */
+.items-page .items-bands :is(.due, .due-done, .add-date)::before, .items-page .items-bands .due-late::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-inline-end: 8px; background: currentColor; vertical-align: -2px; -webkit-mask: var(--ico-cal) center / contain no-repeat; mask: var(--ico-cal) center / contain no-repeat; }
+.items-page { --ico-cal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='4' y='5' width='16' height='15' rx='2.5'/%3E%3Cpath d='M4 10h16M9 3v4M15 3v4'/%3E%3C/svg%3E"); }
+.items-page .items-bands .due { color: var(--nav-ink); }
+.items-page .items-bands .due-late { display: inline; }
+.items-page .items-bands .due-late small { margin-inline-start: 6px; }
+.items-page .add-date { color: var(--ov-faint); font-size: 13px; font-weight: var(--weight-normal); text-decoration: none; }
+.items-page .add-date:hover { color: var(--nav-accent); }
+/* Every band lines its columns up the same way. */
+.items-page .items-bands table { table-layout: fixed; }
+.items-page .items-bands thead th:first-child { width: 40%; }
+.items-page .items-bands thead th:last-child:not(.col-due) { width: 48px; }
+.items-page .items-bands td.ident { overflow: hidden; text-overflow: ellipsis; }
+.items-page .items-bands td.ident b { display: inline; }
+/* No title, search or filter chips: the page opens on the views row, with Columns, Import and Add at its right end. */
+.items-page .items-tools { margin-top: 0; padding-bottom: 0; }
+.items-page .items-tools .head-actions { display: flex; align-items: center; gap: 8px; padding-bottom: 6px; }
+.items-page .items-tools :is(.items-ghost, .add-btn, .add-menu .mn-trigger) { height: 36px; min-height: 36px; }
+.items-page .items-tools :is(.add-btn, .add-menu .mn-trigger) { padding: 0 16px 0 14px; border-radius: 8px; background: var(--nav-accent); color: var(--nav-on-accent); font-size: 13px; font-weight: var(--weight-semibold); }
+.items-quick-row { display: flex; margin-top: 18px; }
+.items-page .items-quick-row + * { margin-top: 18px; }
+/* The views row is a second bar right under the top bar: edge to edge, 52px, its own hairline, sticky while the list scrolls. */
+.shell-body:has(> .items-page) { padding-top: 0; }
+.items-page .items-tools { position: sticky; top: 0; z-index: 5; box-sizing: border-box; height: 52px; margin: 0 -48px; padding: 0 20px; border-bottom: 1px solid var(--nav-line); background: var(--nav-bg); }
+.items-page .items-tools .items-views { gap: 22px; }
+.items-page .items-tools .items-views a { height: 52px; font-size: 13px; }
+.items-page .items-tools .head-actions { padding-bottom: 0; }
+.items-page .items-tools :is(.items-ghost, .add-btn, .add-menu .mn-trigger) { height: 32px; min-height: 32px; font-size: 12px; }
+.items-quick-row { margin-top: 24px; }
+@media (max-width: 47.5rem) { .items-page .items-tools { margin: 0 -16px; padding: 0 12px; overflow-x: auto; } }
+/* Quick filters ride in the second bar too, just before Columns, Import and Add, with a hairline between them. */
+.items-page .items-tools .items-quick { display: flex; align-items: center; gap: 6px; padding-inline-end: 14px; margin-inline-end: 6px; border-inline-end: 1px solid var(--nav-line); }
+.items-page .items-tools .items-quick .fpill { height: 30px; }
+.items-page .items-tools + * { margin-top: 24px; }

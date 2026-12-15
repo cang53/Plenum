@@ -75,7 +75,7 @@ export async function setTaskStatus(client: SupabaseClient, taskId: string, stat
   if (!data?.length) throw new Error("task not found or not allowed");
 }
 
-export async function listTimelineMessages(client: SupabaseClient, projectId: string, after?: string, f: Filters = {}, pages = 1, room?: string): Promise<Page<TimelineMessage>> {
+export async function listTimelineMessages(client: SupabaseClient, projectId: string, after?: string, f: Filters = {}, pages = 1, room?: string, thread?: string): Promise<Page<TimelineMessage>> {
   const size = PAGE_SIZE * pages;
   const cursor = decodeCursor(after);
   const cols = (html: boolean) => `id, source, from_name, from_address, subject, body_text, ${html ? "body_html, reply_to, " : ""}received_at, message_attachments(id, part_index, filename, content_type, size_bytes, doc_type, doc_ref, revision, superseded)`;
@@ -91,6 +91,8 @@ export async function listTimelineMessages(client: SupabaseClient, projectId: st
     let q = client.from("messages").select(cols(html)).eq("project_id", projectId);
     // A chatroom shows its messages; the replies of a thread are read in the thread.
     if (inRoom) q = q.eq("chatroom_id", room as string).eq("thread_reply", false);
+    // A thread opened in the big column: its first message and every reply.
+    if (thread) q = q.eq("thread_id", thread);
     if (sender) q = q.or(`from_address.ilike.%${sender}%,from_name.ilike.%${sender}%`);
     if (f.from) q = q.gte("received_at", dayStart(f.from));
     if (f.to) q = q.lt("received_at", dayEnd(f.to));
@@ -125,15 +127,15 @@ export async function listThreadChips(client: SupabaseClient, projectId: string,
   return out;
 }
 
-export type ThreadDetail = { id: string; title: string; rootId: string | null; rows: ThreadRow[] };
+export type ThreadDetail = { id: string; title: string; rootId: string | null; done: boolean; rows: ThreadRow[] };
 
 // One thread of a project with its first message and replies, oldest first. Null when it does not exist or cannot be read.
 export async function getThread(client: SupabaseClient, projectId: string, threadId: string): Promise<ThreadDetail | null> {
-  const { data: t } = await client.from("threads").select("id, title, root_message_id").eq("project_id", projectId).eq("id", threadId).maybeSingle();
+  const { data: t } = await client.from("threads").select("id, title, root_message_id, done_at").eq("project_id", projectId).eq("id", threadId).maybeSingle();
   if (!t) return null;
   const { data } = await client.from("messages").select("id, from_name, from_address, body_text, reply_to, received_at").eq("project_id", projectId).eq("thread_id", threadId).order("received_at").order("id");
   const rows = (data ?? []).map((m) => ({ id: m.id as string, fromName: m.from_name as string | null, fromAddress: m.from_address as string, bodyText: m.body_text as string, replyTo: (m.reply_to as string | null) ?? null, receivedAt: m.received_at as string }));
-  return { id: t.id as string, title: t.title as string, rootId: t.root_message_id as string | null, rows };
+  return { id: t.id as string, title: t.title as string, rootId: t.root_message_id as string | null, done: !!t.done_at, rows };
 }
 
 // The threads of a project that this person has written in, with the chatroom of each and how active it is. Quietly none until the thread migrations are applied.

@@ -1,10 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { filterMentions, type MentionItem, type MentionType } from "@/domain/mentions";
 
 const COLORS = ["#df343b", "#ec7022", "#23a56b", "#3454db", "#9541e8"];
-export type ComposerLabels = { placeholder: string; bold: string; italic: string; underline: string; list: string; color: string; colors: string[]; plain: string; mention?: { empty: string; insert: string; types: Record<MentionType, string> } };
+export type ComposerLabels = { placeholder: string; bold: string; italic: string; underline: string; list: string; color: string; colors: string[]; plain: string; mention?: { empty: string; insert: string; types: Record<MentionType, string>; groups?: Record<MentionType, string> } };
+
+// One or two letters for a person in the "@" list.
+const initials = (name: string) => name.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
 // The message box: typing with a small toolbar for bold, italic, underline, a list and a font colour.
 // The form gets two hidden fields: body (the plain words) and html (the markup, cleaned again on the server).
@@ -22,8 +25,11 @@ const ICONS: Record<MentionType, string> = {
 // Typing "@" opens a list of people, CobIA and project items; a chosen one becomes a link chip in the message.
 export function Composer({ labels, disabled, mentions = [] }: { labels: ComposerLabels; disabled: boolean; mentions?: MentionItem[] }) {
   const box = useRef<HTMLDivElement>(null);
-  const [pick, setPick] = useState<{ query: string; at: { left: number; bottom: number }; index: number } | null>(null);
-  const shown = pick ? filterMentions(mentions, pick.query) : [];
+  const [pick, setPick] = useState<{ query: string; left: number; index: number } | null>(null);
+  const shown = pick ? filterMentions(mentions, pick.query, 12) : [];
+  const list = useRef<HTMLUListElement>(null);
+  // The highlighted entry stays in view while the arrows move it.
+  useEffect(() => { list.current?.querySelector(".on")?.scrollIntoView({ block: "nearest" }); }, [pick?.index]);
 
   // The "@word" right before the caret, as a range, or null.
   const typed = () => {
@@ -40,8 +46,11 @@ export function Composer({ labels, disabled, mentions = [] }: { labels: Composer
   const look = () => {
     const t = mentions.length ? typed() : null;
     if (!t) return setPick(null);
+    // The list opens just above the message box, under the "@" that was typed, and never past the box's right edge.
     const rect = t.range.getBoundingClientRect();
-    setPick((p) => ({ query: t.query, at: { left: Math.max(8, Math.min(rect.left, window.innerWidth - 328)), bottom: window.innerHeight - rect.top + 8 }, index: p && p.query === t.query ? p.index : 0 }));
+    const host = box.current?.closest("form")?.getBoundingClientRect();
+    const left = host ? Math.max(0, Math.min(rect.left - host.left - 12, host.width - 300)) : 0;
+    setPick((p) => ({ query: t.query, left, index: p && p.query === t.query ? p.index : 0 }));
   };
   const choose = (item: MentionItem) => {
     const t = typed();
@@ -131,14 +140,18 @@ export function Composer({ labels, disabled, mentions = [] }: { labels: Composer
         onPaste={(e) => { if (e.clipboardData.files.length) return; e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); }}
       />
       {pick && (
-        <ul className="mention-pop" role="listbox" aria-label={labels.mention?.types.person ?? ""} style={{ left: pick.at.left, bottom: pick.at.bottom }} onMouseDown={(e) => e.preventDefault()}>
+        <ul ref={list} className="mention-pop" role="listbox" aria-label={labels.mention?.insert ?? ""} style={{ left: pick.left }} onMouseDown={(e) => e.preventDefault()}>
           {shown.length === 0 && <li className="none">{labels.mention?.empty}</li>}
           {shown.map((m, i) => (
-            <li key={`${m.type}-${m.id}`} role="option" aria-selected={i === pick.index} className={i === pick.index ? "on" : undefined} onClick={() => choose(m)} onMouseEnter={() => setPick({ ...pick, index: i })}>
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d={ICONS[m.type]} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              <span className="lbl">{m.label}</span>
-              <span className="kind">{labels.mention?.types[m.type]}</span>
-            </li>
+            <Fragment key={`${m.type}-${m.id}`}>
+              {(i === 0 || shown[i - 1].type !== m.type) && <li className="mp-group" role="presentation">{labels.mention?.groups?.[m.type] ?? labels.mention?.types[m.type]}</li>}
+              <li role="option" aria-selected={i === pick.index} className={i === pick.index ? "on" : undefined} onClick={() => choose(m)} onMouseMove={() => i !== pick.index && setPick({ ...pick, index: i })}>
+                <span className="mp-mark" data-type={m.type} aria-hidden="true">
+                  {m.type === "person" ? initials(m.label) : <svg viewBox="0 0 24 24" width="14" height="14"><path d={ICONS[m.type]} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+                </span>
+                <span className="lbl">{m.label}</span>
+              </li>
+            </Fragment>
           ))}
         </ul>
       )}

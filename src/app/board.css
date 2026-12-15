@@ -91,3 +91,80 @@
 .card, .card:hover { background: var(--surface); }
 .card.overdue:hover { background: color-mix(in srgb, var(--danger) 6%, var(--surface)); }
 .board-column[data-status="done"] .card h3 { color: var(--text-secondary); }
+
+/* Board in the Line 4 retrofit style (Overview, Plan, My Chatroom): white page, 34px heading, quiet bordered controls,
+   each column headed by its status dot, name, count pill and a 5px status bar, then white cards with a hairline border. */
+.shell-main:has(.board-page) { background: var(--nav-bg); }
+.shell-body:has(> .board-page) { padding: 40px 48px 32px; }
+.board-page { gap: 24px; color: var(--nav-ink); }
+.board-page .board-head { align-items: flex-start; min-height: 71px; }
+.board-page .board-head h1 { font-size: 34px; line-height: 41px; font-weight: var(--weight-semibold); letter-spacing: 0; color: var(--nav-ink); }
+.board-page .board-head .subline { margin: 12px 0 0; color: var(--ov-muted); font-size: 15px; line-height: 18px; letter-spacing: 0; }
+.board-page .board-head :is(.add-btn, .add-menu .mn-trigger) { height: 42px; min-height: 42px; padding: 0 20px 0 17px; border-radius: 8px; background: var(--nav-accent); color: var(--nav-on-accent); font-size: 14px; font-weight: var(--weight-semibold); }
+
+/* Filters: the same quiet bordered pills as the Plan toolbar, a hairline under them. */
+.board-page .board-filters.toolbar { min-height: 54px; padding: 0 0 12px; border: 0; border-bottom: 1px solid var(--nav-line); border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; }
+.board-page :is(.chip-select, .fpill, .board-filters .act) { min-height: 34px; height: 34px; padding: 0 12px; border: 1px solid var(--nav-line); border-radius: 8px; background: var(--nav-field); color: var(--nav-btn-ink); font-size: 13px; line-height: 16px; font-weight: var(--weight-medium); letter-spacing: 0; }
+.board-page :is(.chip-select, .fpill, .board-filters .act):hover { border-color: var(--nav-sep); color: var(--nav-ink); }
+.board-page :is(.fpill, .board-filters .act)[aria-pressed="true"] { border-color: var(--nav-accent); background: var(--nav-active-bg); color: var(--nav-accent); }
+.board-page .board-count { color: var(--ov-muted); font-size: 13px; letter-spacing: 0; }
+.board-page .board-notice { border-radius: 9px; background: var(--nav-active-bg); }
+.board-page .board-notice-text { color: var(--nav-ink); font-size: 13px; letter-spacing: 0; }
+
+/* Columns: status colour on a dot and a bar, no tint; the cards sit on a light field. */
+.board-page .board { gap: 20px; }
+.board-page .board-column { --st: var(--ov-todo); gap: 10px; padding: 0 0 12px; border: 0; border-radius: 12px; background: none; }
+.board-page .board-column[data-status="in_progress"] { --st: var(--nav-accent); }
+.board-page .board-column[data-status="blocked"] { --st: var(--ov-blocked); }
+.board-page .board-column[data-status="done"] { --st: var(--ov-ok); }
+.board-page .board-column.drop-ready { background: var(--nav-active-bg); box-shadow: inset 0 0 0 1px var(--nav-accent); }
+.board-page .board-column h2 { position: relative; min-height: 0; padding: 0 2px 17px; font-size: 15px; line-height: 18px; letter-spacing: 0; color: var(--nav-ink); }
+.board-page .board-column h2::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 5px; border-radius: 3px; background: var(--st); }
+.board-page .board-column h2 .column-name::before { width: 7px; height: 7px; margin-inline-end: 10px; background: var(--st); }
+.board-page .board-column h2 .count { display: inline-grid; place-items: center; min-width: 23px; height: 22px; margin-inline-start: 8px; padding: 0 6px; box-sizing: border-box; border-radius: 6px; background: var(--ov-track); color: var(--ov-muted); font-size: 11px; line-height: 13px; font-weight: var(--weight-semibold); }
+.board-page .board-column h2 .count.over { background: var(--nav-badge-bg); color: var(--nav-badge-ink); }
+.board-page .board-column h2 .act { flex: none; width: auto; height: 24px; min-height: 24px; padding: 0 8px; border: 1px solid var(--nav-line); border-radius: 6px; background: var(--nav-field); color: var(--nav-btn-ink); font-size: 11px; }
+.board-page .column-title { align-items: center; gap: 0; }
+.board-page .board-column .empty { padding: 6px 2px; color: var(--ov-muted); font-size: 13px; }
+
+/* Cards: white with a hairline, the id and group small and quiet, the title 15px, owner and due date at the foot. */
+.board-page .card { gap: 10px; padding: 14px 16px 12px; border: 1px solid var(--nav-line); border-radius: 10px; background: var(--nav-bg); box-shadow: none; }
+.board-page .card:hover { border-color: var(--nav-sep); background: var(--nav-bg); }
+.board-page .card.overdue, .board-page .card.overdue:hover { box-shadow: none; background: var(--nav-bg); }
+.board-page .card-top { min-height: 18px; }
+.board-page .card-id { gap: 8px; color: var(--ov-muted); font-size: 11px; line-height: 13px; }
+.board-page .card-top .act { height: 24px; min-height: 24px; padding: 0 6px; border-radius: 6px; background: none; color: var(--nav-icon); }
+.board-page .card-top .act:hover { background: var(--nav-field); color: var(--nav-ink); }
+.board-page .card h3 { font-size: 15px; line-height: 18px; letter-spacing: 0; color: var(--nav-ink); }
+.board-page .board-column[data-status="done"] .card h3 { color: var(--ov-muted); }
+.board-page .card-note { color: var(--ov-muted); font-size: 13px; line-height: 16px; letter-spacing: 0; }
+.board-page .card-note.waiting-on { color: var(--ov-warn); }
+.board-page .card-owner { gap: 8px; color: var(--nav-btn-ink); font-size: 12px; line-height: 15px; letter-spacing: 0; }
+.board-page .card-owner .av { width: 22px; height: 22px; border-radius: 50%; background: var(--ov-track); color: var(--ov-muted); font-size: 10px; font-weight: var(--weight-semibold); }
+.board-page .card-due { padding-top: 10px; border-top: 1px solid var(--ov-line); color: var(--ov-muted); font-size: 11px; line-height: 13px; }
+.board-page .card-due.overdue > :first-child { color: var(--nav-badge-ink); font-weight: var(--weight-medium); }
+.board-page .card-due.soon > :last-child { color: var(--ov-warn); }
+.board-page .add-task { padding: 8px 4px; color: var(--ov-muted); font-size: 13px; letter-spacing: 0; }
+.board-page .add-task:hover { background: var(--nav-field); color: var(--nav-ink); }
+.board-page .card-menu { border-color: var(--nav-line); border-radius: 9px; }
+.board-page .board-footer { padding: 14px 0 0; border-top: 1px solid var(--ov-line); color: var(--ov-muted); font-size: 11px; line-height: 13px; }
+.board-page .board-saved { color: var(--nav-accent); }
+
+/* The Items layout on the Board: no title, the filter bar becomes the second bar right under the top bar, edge to edge,
+   with List / Board / Plan on the left, the filters and count on the right, then Add. */
+.shell-body:has(> .board-page) { padding-top: 0; }
+.board-page .board-filters.toolbar { position: sticky; top: 0; z-index: 5; flex-wrap: nowrap; gap: 16px; box-sizing: border-box; height: 52px; min-height: 52px; margin: 0 -48px; padding: 0 20px; border-bottom: 1px solid var(--nav-line); background: var(--nav-bg); }
+.board-page .board-filters .items-views { gap: 22px; }
+.board-page .board-filters .items-views a { height: 52px; font-size: 13px; }
+.board-page .board-filters .board-view-filters { flex-wrap: nowrap; gap: 6px; }
+.board-page :is(.chip-select, .fpill, .board-filters .act) { height: 30px; min-height: 30px; font-size: 12px; }
+.board-page .board-filters .board-count { padding-inline: 8px 14px; border-inline-end: 1px solid var(--nav-line); font-size: 12px; white-space: nowrap; }
+.board-page .board-filters :is(.add-btn, .add-menu .mn-trigger) { height: 32px; min-height: 32px; padding: 0 16px 0 14px; border-radius: 8px; background: var(--nav-accent); color: var(--nav-on-accent); font-size: 12px; font-weight: var(--weight-semibold); }
+.board-page .board-filters + * { margin-top: 0; }
+.board-page .items-views { margin-inline-end: auto; }
+@media (max-width: 47.5rem) { .board-page .board-filters.toolbar { margin: 0 -16px; padding: 0 12px; overflow-x: auto; } }
+/* Every filter in the bar wears the List view's quick-filter chip: 30px, 7px corners, hairline, light field, 12px. */
+.board-page .board-filters :is(.fpill, .chip-select, .mn-dd .mn-trigger) { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; height: 30px; min-height: 30px; padding: 0 10px; border: 1px solid var(--nav-line); border-radius: 7px; background: var(--nav-field); box-shadow: none; color: var(--nav-btn-ink); font-size: 12px; line-height: 15px; font-weight: var(--weight-medium); white-space: nowrap; }
+.board-page .board-filters :is(.fpill, .chip-select, .mn-dd .mn-trigger):hover { border-color: var(--nav-sep); background: var(--nav-field); color: var(--nav-ink); }
+.board-page .board-filters :is(.fpill[aria-pressed="true"], .mn-dd .mn-trigger[aria-expanded="true"], .display-menu[open] > .chip-select) { border-color: var(--nav-accent); background: var(--nav-active-bg); color: var(--nav-accent); }
+.board-page .board-filters .mn-dd .mn-trigger svg { width: 12px; height: 12px; color: var(--nav-icon); }

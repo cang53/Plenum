@@ -36,7 +36,9 @@ export async function addLibraryDoc(form: FormData): Promise<void> {
     if (up.error) path = null; // the text is still kept; only the original file is missing
   }
   const title = String(form.get("title") ?? "").trim().slice(0, 200) || (upload ? titleFromFile(upload.name) : excerpt(pasted, 60));
-  await addDoc(supabase, { id, workspaceId, projectId, folderPath, title, bodyText: text, filename: upload?.name ?? null, contentType: type, sizeBytes: upload?.size ?? null, storagePath: path });
+  // A lesson remembers the project it was added from, so other projects see it as inherited.
+  const sourceProjectId = projectId ? null : String(form.get("sourceProjectId") ?? "") || null;
+  await addDoc(supabase, { id, workspaceId, projectId, sourceProjectId, folderPath, title, bodyText: text, filename: upload?.name ?? null, contentType: type, sizeBytes: upload?.size ?? null, storagePath: path });
   revalidatePath("/app/library");
   redirect(`${back(form, projectId ? `p:${folderPath}` : "lessons")}&file=d:${id}`);
 }
@@ -45,6 +47,14 @@ export async function removeLibraryDoc(form: FormData): Promise<void> {
   await removeDoc(await supabaseServer(), String(form.get("id")));
   revalidatePath("/app/library");
   redirect(back(form, String(form.get("at") ?? "lessons")));
+}
+
+// Removes every selected document; what the person may not remove stays, the database decides.
+export async function removeLibraryDocs(form: FormData): Promise<void> {
+  const client = await supabaseServer();
+  for (const id of form.getAll("id").map(String).slice(0, 200)) await removeDoc(client, id).catch(() => {});
+  revalidatePath("/app/library");
+  redirect(back(form, String(form.get("at") ?? "p:")));
 }
 
 export async function newLibraryFolder(form: FormData): Promise<void> {

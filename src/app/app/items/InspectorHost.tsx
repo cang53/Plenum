@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { startTransition, useEffect, useState } from "react";
 import type { ManualItem } from "@/data/live";
 import { MANUAL_KINDS, type ManualKind } from "@/domain/items";
+import { projectPrefix } from "@/domain/board";
 import { activityKey } from "@/domain/taskDetail";
 import { intlLocale, t as translate, type Locale, type MessageKey } from "@/lib/messages";
 import { loadActivity } from "./actions";
@@ -105,7 +106,7 @@ export function InspectorHost({ locale, items, plan, projectId, projectName, can
         </Notice>
       )}
       {opened && !edit && (
-        <ItemDetail key={opened.id} t={t} locale={intlLocale[locale]} projectId={projectId} item={opened} shareHref={withParams({ detail: opened.id })} owner={opened.ownerId ? plan.members.find((m) => m.userId === opened.ownerId)?.name || plan.members.find((m) => m.userId === opened.ownerId)?.email : undefined}
+        <ItemDetail key={opened.id} t={t} locale={intlLocale[locale]} projectId={projectId} item={opened} shareHref={withParams({ detail: opened.id })} code={opened.number ? `${projectPrefix(projectName)}-${opened.number}` : undefined} plan={demo ? undefined : plan} owner={opened.ownerId ? plan.members.find((m) => m.userId === opened.ownerId)?.name || plan.members.find((m) => m.userId === opened.ownerId)?.email : undefined}
           phase={plan.phases.find((p) => p.id === opened.phaseId)?.name}
           parent={opened.parentId ? { title: plan.tasks.find((x) => x.id === opened.parentId)?.title ?? "", href: withParams({ detail: opened.parentId }) } : undefined}
           predecessors={opened.predecessorIds.map((id) => ({ title: plan.tasks.find((x) => x.id === id)?.title ?? "", href: withParams({ detail: id }) }))}

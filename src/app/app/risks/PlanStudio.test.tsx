@@ -33,9 +33,9 @@ describe("PlanStudio", () => {
   it("puts proposed steps in a Remediation plan group inside the affected activity's group", () => {
     const g = { ...gantt, anchor: "t1", groups: [{ id: "proc", name: "Procurement", parentId: null }], tasks: [{ ...gantt.tasks[0], phase: "Procurement", phaseId: "proc" }] };
     const html = renderToStaticMarkup(<PlanStudio riskId="r" weekStart="2026-11-02" gantt={g} people={people} weekNames={weekNames} existing={[]} base={base} labels={labels} canManage initialSteps={steps} />);
-    expect(html).toContain(`${labels["ps.group"]}</button>`);
-    expect(html.indexOf("Procurement</button>")).toBeGreaterThan(-1);
-    expect(html.indexOf("Procurement</button>")).toBeLessThan(html.indexOf(`${labels["ps.group"]}</button>`));
+    expect(html).toContain(`${labels["ps.group"]}</span></button>`);
+    expect(html.indexOf("Procurement</span></button>")).toBeGreaterThan(-1);
+    expect(html.indexOf("Procurement</span></button>")).toBeLessThan(html.indexOf(`${labels["ps.group"]}</span></button>`));
   });
   it("shows hatched bars, owners with roles, and a gap for a step nobody owns", () => {
     const html = render(steps);
